@@ -1,6 +1,6 @@
 # Documentación de Cookr
 
-141 ficheros. La mayoría son de marzo a junio de 2026 y describen decisiones de sprints que ya se
+162 ficheros. La mayoría son de marzo a junio de 2026 y describen decisiones de sprints que ya se
 cerraron. Este índice existe para que no haya que abrir ninguno para saber cuál sirve.
 
 Cada carpeta responde a una pregunta distinta. Si dudas de dónde va algo nuevo, la pregunta te lo
@@ -11,6 +11,7 @@ docs/
 ├── estado/       ¿qué pasa ahora y qué toca hacer?
 ├── referencia/   ¿cómo es Cookr por dentro?
 ├── cambios/      ¿qué se tocó, cuándo y por qué?
+├── decisiones/   ¿por qué se eligió esto y no lo otro?
 ├── diseno/       ¿cómo tiene que verse?
 └── historico/    fue cierto y ya no lo es. No se consulta para decidir
 ```
@@ -30,20 +31,24 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | Vas a... | Lee |
 |---|---|
 | Tocar cualquier cosa | `../CLAUDE.md` |
-| Saber qué está roto ahora mismo | `estado/auditoria-2026-09.md` |
+| Saber qué está roto ahora mismo | `estado/auditoria-2026-12.md` y, para lo anterior, `estado/auditoria-2026-09.md` |
 | Saber qué toca hacer y en qué orden | `estado/plan-2026-09.md` |
+| Retomar el trabajo tras unos días sin tocarlo | `estado/pendientes.md` |
+| Probar lo último que se hizo y commitearlo | `estado/por-probar.md` |
+| Saber qué acepta y qué devuelve un endpoint | `referencia/api.md` |
 | Ver el catálogo de producto que viene después | `informe_auditoria_mejoras.md`, y el plan a partir de F12 |
 | Comprobar algo a mano en un rato libre | `estado/pruebas-manuales.md` |
 | Tocar cualquier pantalla, en móvil o escritorio | `estado/revision-ui-2026-09.md` |
 | Rehacer el formulario de crear receta | `diseno/formulario-crear-receta.md` |
 | Hacer Cookr instalable como aplicación | `estado/pwa.md` |
 | Montar los eventos semanales o mensuales | `estado/eventos.md` |
-| Entender por qué el código es como es | `cambios/` y `historico/fases/tech-debt.md` |
+| Entender por qué el código es como es | `decisiones/`, `cambios/` y `historico/fases/tech-debt.md` |
 | Desplegar o revisar producción | `../REVISION_DESPLIEGUE.md` |
 | Entender la infraestructura y los servicios externos | `referencia/infraestructura.md` |
 | Saber dónde va cada fichero del frontend | `referencia/estructura-frontend.md` |
-| Cambiar cómo trabajamos con Claude Code | `referencia/metodo-cookr.md` |
-| Maquetar una pantalla | `diseno/stitch/` |
+| Cambiar cómo trabajamos con Claude Code | `referencia/herramientas.md`, y `referencia/metodo-cookr.md` para el porqué |
+| Preparar la sesión de un bloque | `estado/prompts/PLANTILLA.md` |
+| Maquetar una pantalla | `diseno/sistema.md`; las maquetas originales, en `diseno/stitch/` |
 
 ---
 
@@ -52,14 +57,19 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | Documento | Qué es |
 |---|---|
 | `auditoria-2026-09.md` | Auditoría del 4 de septiembre. Cada hallazgo con fichero, línea, impacto y arreglo |
+| `auditoria-2026-12.md` | Auditoría de la web del 25 de diciembre: dependencias con avisos graves, lo que queda en la interfaz y comparación con otras aplicaciones |
+| `prompts/` | La plantilla y los prompts de arranque de cada bloque. Los ya lanzados no se tocan |
 | `plan-2026-09.md` | El plan que sale de esa auditoría. Bloques F0 y F6 a F12, con criterio de cierre comprobable |
 | `pruebas-manuales.md` | Lo que los tests no pueden comprobar: Google real, entrega de correo, el proxy. Con pasos y síntomas |
 | `diario.md` | Una entrada por sesión de trabajo |
+| `pendientes.md` | Foto de lo que falta: en qué rama estás, qué va después y qué dicen los últimos logs de GitHub. Si choca con el plan, manda el plan |
 | `revision-ui-2026-09.md` | Revisión de interfaz del 18 de septiembre, móvil y escritorio. Doce puntos (UI-001 a UI-012) con fichero, línea y coste, más el resultado de axe-core sobre ocho rutas |
 | `pwa.md` | Qué hace falta para que Cookr se instale como aplicación en PC, móvil y tablet: manifiesto, iconos, service worker y modo sin conexión |
 | `eventos.md` | Diseño de los eventos semanales y mensuales de verdad, para sustituir el booleano `esEvento` y la tarjeta destacada inventada |
+| `por-probar.md` | Lo que salió de la sesión del 4 de octubre: qué se hizo en cada bloque, cómo probarlo paso a paso, lo que no se pudo comprobar y los textos de commit y de PR. Se reescribe en cada sesión que deje trabajo sin commitear |
+| `prompt-2026-10.md` | El prompt de arranque de la sesión del 4 de octubre: `callbackUrl`, test de seguir, F9.2, medición de F9.1, F10.3 y F10.4. Guardado tal cual se pegó; no se actualiza |
 
-Estos siete se actualizan. El resto de la carpeta `docs/`, no.
+Todos se actualizan menos los prompts ya lanzados. El resto de la carpeta `docs/`, en general, no.
 
 ---
 
@@ -89,9 +99,11 @@ F7.6, F13, F14, F15 y F12.
 | `estructura-frontend.md` | Estructura de carpetas del cliente y convenciones de nombres |
 | `metodo-cookr.md` | Qué se adopta del método de DietMetric y qué no, con el porqué |
 | `sinergias-proyectos.md` | Análisis de proyectos en `Desktop/Proyectos` y módulos reutilizables para Cookr |
+| `api.md` | Contrato de la API, del 4 de octubre: los 40 endpoints con método, ruta, auth, limitadores, cuerpo, respuesta y errores |
 
-Falta el contrato de la API: los 37 endpoints solo se conocen leyendo `backend/src/routes/`. Es la
-tarea F10.3 del plan, y cuando se escriba vive aquí.
+`api.md` no se puede quedar viejo sin que se note: `backend/tests/contrato.api.test.ts` lo compara
+con los routers montados y falla si aparece un endpoint sin documentar, si sobra uno o si la auth
+escrita no es la real. Un endpoint nuevo se documenta en el mismo cambio.
 
 ---
 
@@ -105,6 +117,29 @@ que costaron y lo que quedó a medias, que es lo que no se puede reconstruir ley
 | `f6-seguridad.md` | Bloque F6, 4 de septiembre. Verificación del `id_token`, proxy cerrado, `$regex` escapado, 404 en JSON |
 | `f7-rendimiento.md` | Bloque F7, 4 de septiembre. Índices en Mongo, el feed ordenado en la base, escrituras atómicas y las imágenes fuera de Mongo (F7.4, migrado: 6,72 MB → 0,24 MB) |
 | `revision-produccion.md` | Revisión de producción del 16 de septiembre y todo lo que salió de ella hasta el 18: alérgenos que el detector no veía, la paginación de comentarios, el 401 de Pexels, las fotos huérfanas en Cloudinary, el recálculo ejecutado en Atlas, la limpieza de recetas de prueba y la verificación de los filtros del feed. REV-009 sigue abierto |
+
+---
+
+## `decisiones/` · por qué así y no de otra manera
+
+Una ficha por decisión que alguien podría deshacer sin saber que se pensó: contexto, qué se eligió,
+qué se descartó y qué obliga a partir de ahí. Se numeran en orden y no se reescriben; si una decisión
+cambia, se escribe una ficha nueva que diga cuál sustituye.
+
+| Documento | Qué es |
+|---|---|
+| `0001-detalle-receta-publico.md` | 30 de septiembre. El detalle de receta se ve sin sesión; me gusta, guardar, comentar y la despensa mandan al login |
+| `0002-correo-por-http.md` | El correo sale por la API REST de Mailjet porque Render bloquea SMTP. Por qué Mailjet y no otro no está escrito |
+| `0003-alergenos-como-suelo-en-el-backend.md` | Los alérgenos del perfil se aplican siempre y los aplica el backend; el query solo suma |
+| `0004-doble-token.md` | La sesión de NextAuth lleva dentro el JWT del backend. El motivo de descartar las alternativas no está escrito, y la ficha lo dice |
+| `0005-e2e-fuera-del-bloqueo-del-deploy.md` | Los E2E corren en el CI pero no están en el `needs` del deploy, porque son inestables |
+| `0006-redis-con-respaldo-en-memoria.md` | Limitadores, tope de Gemini y cachés de IA: Upstash si está configurado, memoria si no |
+| `0007-imagenes-en-cloudinary.md` | 4 de septiembre. Cloudinary frente a R2, y subida directa desde el navegador con firma del backend |
+
+Las fichas 0002 a 0006 se escribieron el 4 de octubre sobre decisiones que ya estaban tomadas y
+solo vivían en `CLAUDE.md`. Donde el motivo no estaba escrito en ningún sitio, la ficha lo dice en
+vez de inventarlo. Faltan dos, que no se escriben hasta que la decisión exista: la búsqueda difusa
+(F15) y qué se guarda al importar una receta ajena (F12.1).
 
 ---
 

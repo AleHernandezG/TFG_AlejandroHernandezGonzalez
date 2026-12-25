@@ -115,7 +115,7 @@ src/
 │   │   │   │   │   ├── metaPrevisualizacion.tsx      # Píldoras de tiempo y porciones
 │   │   │   │   │   ├── ingredientesPrevisualizacion.tsx
 │   │   │   │   │   ├── nutricionPrevisualizacion.tsx # Marcador hasta Edamam
-│   │   │   │   │   ├── pasosPrevisualizacion.tsx     # Huecos acciones/controles (manos libres)
+│   │   │   │   │   ├── pasosPrevisualizacion.tsx     # Botón para probar el modo cocina
 │   │   │   │   │   ├── alergenosPrevisualizacion.tsx
 │   │   │   │   │   ├── divisorPrevisualizacion.tsx
 │   │   │   │   │   ├── tipos.ts

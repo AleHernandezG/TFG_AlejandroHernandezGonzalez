@@ -6,6 +6,129 @@ semanas no reconstruya el razonamiento desde el `git log`.
 
 ---
 
+## 2026-12-25 · F11, modo cocina y auditoría de la web
+
+**Qué se hizo.** El método de trabajo de DietMetric y Pavirema adaptado a Cookr: siete hooks con 43
+pruebas, cuatro agentes revisores, cinco skills nuevas y una plantilla para los prompts de cada bloque. En
+la web, modo cocina a pantalla completa, filtros activos a la vista, estados vacíos con salida y columnas en
+tablet. En el CI, un job con gitleaks, los hooks y `npm audit`. Diez E2E, dos nuevos.
+
+**Qué decisión costó.** No instalar graphify ni caveman. Sus cifras de ahorro no aguantan una medición
+ajena, y el gasto de aquí estaba en mirar páginas enteras con el navegador: `agent-browser` acotado baja de
+158.000 caracteres a unos 2.000. Hubo un hook que pedía permiso para instalar dependencias y se quitó: estorbaba.
+
+**Qué queda a medias.** Next 14, Mongoose 8 y Zod 3 tienen avisos graves que solo se cierran con salto de
+versión mayor. No se mezclaron con esto; el de Next tiene su prompt escrito. El modo cocina no se ha probado
+en un móvil de verdad, y le faltan los temporizadores.
+
+---
+
+## 2026-10-04 · Seis bloques en una sesión: `callbackUrl`, seguir, barreras, cobertura, contrato y fichas
+
+**Qué se hizo.** Los seis bloques de `prompt-2026-10.md`, en la rama `feat/barreras-contrato-callback`,
+sin commitear. Cómo probar cada uno está en `por-probar.md`.
+
+El login respeta el `callbackUrl`. Una función pura, `destinoTrasLogin()`, decide si el destino vale:
+ruta interna o `/home`. La usan el login con credenciales, el botón de Google y `/completar-perfil`.
+Tres E2E nuevos, 8 en total.
+
+El endpoint de seguir tiene 16 tests, y escribirlos destapó un bug: dos llamadas a la vez daban 500 y
+podían dejar escrito un lado de la relación y el otro no. Arreglado en `usuarioRepository`.
+
+Las barreras de F9.2: tres nuevas en `barreras.test.ts` y la de alérgenos, que ya existía, ampliada.
+Las cuatro vistas en rojo rompiendo su regla. Mirando dónde se listan los alérgenos apareció una
+cuarta lista que nadie vigilaba, el mapa de `chipAlergeno.tsx`, que devuelve `null` con un id que no
+conoce: si se quedaba atrás, el detalle dejaba de pintar un alérgeno que el backend sí había guardado.
+
+La cobertura, medida: 72,01 % de sentencias, y ningún controlador por debajo del 40 %. La última
+cifra era del 36 %, del 4 de septiembre.
+
+El contrato de la API, en `referencia/api.md`. Son 40 endpoints, no 37. Un test lo compara con los
+routers montados, en las dos direcciones, y comprueba también la auth de cada uno.
+
+Seis fichas de decisiones, de la 0002 a la 0007. 366 tests en total.
+
+**Qué decisión costó tomar.** Cuatro.
+
+Si el destino sobrevive a `/completar-perfil`. Sobrevive. Un usuario nuevo de Google que venía de
+pulsar «me gusta» es justo el que más interesa que vuelva a la receta, y perder el destino en ese
+paso dejaba el arreglo a medias para el caso que lo motivó. El destino viaja en el `?callbackUrl=`
+de esa página y se vuelve a validar al leerlo. El coste es que `/completar-perfil?callbackUrl=X`
+redirige a `X` a quien ya tiene el perfil completo: es un redirector, pero solo hacia rutas internas.
+
+Cómo hacer atómico el seguir, que escribe en dos documentos. Sin transacciones (el Mongo efímero de
+los tests no es un replica set), la relación tiene una sola verdad, los `seguidos` de quien sigue,
+que se alterna en una operación atómica como los likes de F7.3. Los `seguidores` del otro se copian
+de ahí y se releen después de escribir, por si otra llamada cambió la verdad entre medias. Es más
+código que antes, pero el anterior fallaba con un doble clic.
+
+Qué hacer con las dos fichas cuyo porqué no está escrito. La del doble token dice que funciona así y
+qué cuesta, y dice en negrita que el motivo de descartar las alternativas no está en `CLAUDE.md` ni en
+`docs/cambios/`. La de Redis hace lo mismo con el store de los limitadores. Escribir un motivo
+verosímil habría sido fácil y habría quedado como historia del proyecto sin serlo.
+
+Si F9.1 se da por cerrado. Las dos cifras del criterio ya se cumplen, pero la despensa y el chat, que
+son dos de las cuatro reglas que el bloque quería cubrir, siguen casi sin tests. No se marca. La
+cifra global sube en buena parte por tests que no existían en septiembre, no porque alguien haya
+cubierto la despensa.
+
+**Qué queda a medias.** Commitear, que lo hace Alejandro: un commit por bloque, con los mensajes al
+final de `por-probar.md`. Probar Google con una cuenta real, que desde aquí no se puede. El destino no
+sobrevive al registro con correo: el enlace «Regístrate gratis» no lo arrastra. El E2E del registro,
+`flujoPrincipal.spec.ts`, falla en local con `next dev` en frío y no se ha tocado. Y tres cosas vistas
+de paso que no eran de esta sesión: el JWT del backend caduca a los 7 días sin que nada lo renueve ni
+cierre la sesión de NextAuth; `GET /api/ingredientes/buscar` llama a un servicio externo sin sesión ni
+limitador; y `CLAUDE.md` sigue hablando de `buscarIngredientesEdamam()`, que en el código ya se llama
+`buscarIngredientesOpenFoodFacts()`.
+
+---
+
+## 2026-09-30 · F8 cerrado: el código cumple lo que dice `CLAUDE.md`
+
+**Qué se hizo.** Los cuatro puntos de F8, en la rama `fix/cerrar-f8`.
+
+Zod en todas las rutas con cuerpo, incluidos el chat, `escanear-ticket` y `generar-desde-texto`, que
+no estaban en la lista pero validaban a mano igual. Los controladores dejan de importar Zod: los tipos
+salen de `validadores.ts` con `z.infer`. Las reglas y los mensajes son los de antes, comprobados uno a
+uno. Lo único que cambia hacia fuera es que los 400 de recetas traían `detalle` y ahora traen
+`errores`, como el resto; `usePerfil` se adapta para enseñar el primer mensaje. 43 tests nuevos,
+329 en total.
+
+Las alergias del perfil y las preferencias solo admiten los 14 ids. El frontend ya mandaba ids, así
+que ahí no hubo nada que tocar. Para lo que hay guardado, `npm run normalizar:alergias`: traduce
+«gluten» a `cereales`, «lactosa» a `lacteos` y compañía, deja copia antes de escribir, sabe deshacerse
+con `--restaurar` y lista lo que no entiende sin borrarlo. Probado contra un Mongo efímero con perfiles
+inventados: en seco no toca nada, aplicado arregla lo que debe y la segunda pasada sale limpia.
+
+Los `.env.example`, contra un grep de todos los `process.env`, y después de verdad: clon en una carpeta
+limpia, `npm ci`, plantillas copiadas y a arrancar. Las plantillas tal cual no arrancan el backend
+(`EBADNAME`, el `MONGODB_URI` de ejemplo no existe), cosa esperable. Con Mongo y `JWT_SECRET` rellenos
+arranca todo, pero el registro sin Mailjet deja una cuenta que no puede entrar. Está escrito en
+`CLAUDE.md`.
+
+El detalle de receta pasa a ser público, con ADR (`docs/decisiones/0001`) y un E2E nuevo a 1440 y a
+390 que abre una receta sin sesión y prueba que cada acción lleva al login sin ningún 401.
+
+**Qué decisión costó tomar.** Dos.
+
+El `enum` de Mongoose que pedía F8.2. Ponerlo hoy haría que un usuario con «gluten» guardado no
+pudiera cambiar ni la foto, porque Mongoose valida el documento entero al guardar. Así que el enum
+espera a que la normalización haya pasado por Atlas. La validación de entrada sí va ya, y eso tiene un
+coste: el panel de preferencias reenvía lo que tenga el perfil, así que un perfil antiguo da 400 hasta
+que se normalice. Por eso la normalización va justo después del despliegue y no otro día.
+
+Qué hacer cuando un visitante pulsa «me gusta». Esconder los botones dejaba la página coja y no
+invitaba a nada; dejarlos como estaban era un 401 en silencio, y en la despensa además un «✓ Añadidos»
+mentiroso. Se quedan visibles y mandan al login con `callbackUrl`. Mientras la sesión carga, el clic no
+hace nada: es mejor perder un clic que mandar al login a alguien que ya ha entrado.
+
+**Qué queda a medias.** Commitear y subir; lo lanza Alejandro. La normalización contra Atlas, en seco y
+luego con `-- --apply`, cuando Render esté Live. Después, el `enum` en `usuarioMongo.ts`. Y el login,
+que no respeta el `callbackUrl`: el visitante entra y acaba en `/home`, no en la receta. Arreglarlo
+pide validar que el destino es una ruta interna.
+
+---
+
 ## 2026-09-29 · Los limitadores de auth cuentan por la IP del usuario
 
 **Qué se hizo.** Primero medir. Con el diagnóstico del 28 ya desplegado, `/api/health` en producción

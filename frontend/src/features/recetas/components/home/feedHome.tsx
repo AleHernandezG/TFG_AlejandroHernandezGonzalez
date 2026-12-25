@@ -3,7 +3,8 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { motion } from 'framer-motion'
 import { SearchX, Sparkles } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { Fragment, useEffect, useRef } from 'react'
 import type { FiltrosAvanzados, PostFeed } from '@/features/recetas/types/receta.types'
 import { useHomeFeed } from '@/features/recetas/hooks/useHomeFeed'
 import { TarjetaPost } from './tarjetaPost'
@@ -25,10 +26,10 @@ function TarjetaPostSkeleton() {
 
 function BannerRecomendados() {
   return (
-    <div className="mx-4 mb-2 mt-2 flex items-center gap-2 rounded-xl bg-brand/8 border border-brand/15 px-3.5 py-2.5">
+    <div className="mx-4 mb-2 mt-2 md:col-span-2 flex items-center gap-2 rounded-xl bg-brand/8 border border-brand/15 px-3.5 py-2.5">
       <Sparkles size={14} className="text-brand-texto shrink-0" />
       <p className="text-xs font-semibold text-brand-texto">
-        Recetas para ti — basadas en tus gustos
+        Recetas elegidas por tus gustos
       </p>
     </div>
   )
@@ -36,9 +37,9 @@ function BannerRecomendados() {
 
 function FeedMovil({ posts, indiceRecomendados }: { posts: PostFeed[]; indiceRecomendados: number }) {
   return (
-    <>
+    <div className="md:grid md:grid-cols-2 md:items-start lg:block">
       {posts.map((post, i) => (
-        <div key={post.id}>
+        <Fragment key={post.id}>
           {i === indiceRecomendados && <BannerRecomendados />}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -47,18 +48,22 @@ function FeedMovil({ posts, indiceRecomendados }: { posts: PostFeed[]; indiceRec
           >
             <TarjetaPost post={post} />
           </motion.div>
-        </div>
+        </Fragment>
       ))}
-    </>
+    </div>
   )
 }
 
 interface FeedHomeProps {
   busqueda: string
   filtrosAvanzados: FiltrosAvanzados
+  onLimpiar: () => void
 }
 
-export function FeedHome({ busqueda, filtrosAvanzados }: FeedHomeProps) {
+const BOTON_ESTADO =
+  'mt-4 inline-flex h-11 items-center rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground transition-transform active:scale-95'
+
+export function FeedHome({ busqueda, filtrosAvanzados, onLimpiar }: FeedHomeProps) {
   const {
     posts,
     indiceRecomendados,
@@ -68,6 +73,7 @@ export function FeedHome({ busqueda, filtrosAvanzados }: FeedHomeProps) {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    reintentar,
   } = useHomeFeed(busqueda, filtrosAvanzados)
 
   const sentinelRef = useRef<HTMLDivElement>(null)
@@ -106,8 +112,11 @@ export function FeedHome({ busqueda, filtrosAvanzados }: FeedHomeProps) {
   if (esError) {
     return (
       <div className="flex flex-col items-center gap-2 px-8 py-16 text-center lg:py-20">
-        <p className="text-base font-semibold text-foreground">Error al cargar recetas</p>
-        <p className="text-sm text-muted-foreground">Inténtalo de nuevo más tarde</p>
+        <p className="text-base font-semibold text-foreground">No hemos podido cargar las recetas</p>
+        <p className="text-sm text-muted-foreground">Comprueba la conexión y vuelve a intentarlo</p>
+        <button type="button" onClick={reintentar} className={BOTON_ESTADO}>
+          Reintentar
+        </button>
       </div>
     )
   }
@@ -116,12 +125,21 @@ export function FeedHome({ busqueda, filtrosAvanzados }: FeedHomeProps) {
     return (
       <div className="flex flex-col items-center gap-2 px-8 py-16 text-center lg:py-20">
         <SearchX className="h-10 w-10 text-muted-foreground/40 lg:h-12 lg:w-12" strokeWidth={1.5} />
-        <p className="text-base font-semibold text-foreground">Sin resultados</p>
+        <p className="text-base font-semibold text-foreground">{hayBusquedaOFiltros ? 'Sin resultados' : 'Todavía está vacío'}</p>
         <p className="text-sm text-muted-foreground">
           {hayBusquedaOFiltros
-            ? 'Prueba con otro término o cambia el filtro'
+            ? 'Ninguna receta cumple la búsqueda y los filtros a la vez'
             : 'Aún no hay recetas para mostrar'}
         </p>
+        {hayBusquedaOFiltros ? (
+          <button type="button" onClick={onLimpiar} className={BOTON_ESTADO}>
+            Quitar búsqueda y filtros
+          </button>
+        ) : (
+          <Link href="/crear-receta" className={BOTON_ESTADO}>
+            Publicar la primera
+          </Link>
+        )}
       </div>
     )
   }

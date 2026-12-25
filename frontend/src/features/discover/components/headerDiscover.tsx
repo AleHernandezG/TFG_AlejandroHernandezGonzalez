@@ -29,8 +29,7 @@ export function HeaderDiscover({ query, onChange, filtrosAvanzados, onFiltrosCha
       ) : (
         <div className="mb-4">
           <h1 className="text-2xl font-extrabold leading-tight text-foreground text-center">
-            Descubre lo que está{' '}
-            <span className="italic text-brand-texto">trending?</span>
+            Qué se está cocinando
           </h1>
         </div>
       )}

@@ -2,19 +2,23 @@
 
 import { useState } from 'react'
 import { BuscadorFiltros } from '@/components/common/buscadorFiltros'
+import { FiltrosActivos } from '@/components/common/filtrosActivos'
 import type { FiltrosAvanzados } from '../../types/receta.types'
 import { FeedHome } from './feedHome'
 import { HeaderHome } from './headerHome'
 import { HeaderHomePc } from './headerHomePc'
 import { SidebarNavPc } from './sidebarNavPc'
 
+const SIN_FILTROS: FiltrosAvanzados = { dietas: [], alergenos: [], dificultad: [] }
+
 export function ContenidoHome() {
   const [busqueda, setBusqueda] = useState('')
-  const [filtrosAvanzados, setFiltrosAvanzados] = useState<FiltrosAvanzados>({
-    dietas: [],
-    alergenos: [],
-    dificultad: [],
-  })
+  const [filtrosAvanzados, setFiltrosAvanzados] = useState<FiltrosAvanzados>(SIN_FILTROS)
+
+  function limpiar() {
+    setBusqueda('')
+    setFiltrosAvanzados(SIN_FILTROS)
+  }
 
   return (
     <>
@@ -38,7 +42,12 @@ export function ContenidoHome() {
         />
 
         <div className="lg:mx-auto lg:max-w-6xl lg:px-8">
-          <FeedHome busqueda={busqueda} filtrosAvanzados={filtrosAvanzados} />
+          <FiltrosActivos
+            filtros={filtrosAvanzados}
+            onChange={setFiltrosAvanzados}
+            className="lg:px-0"
+          />
+          <FeedHome busqueda={busqueda} filtrosAvanzados={filtrosAvanzados} onLimpiar={limpiar} />
         </div>
       </div>
     </>

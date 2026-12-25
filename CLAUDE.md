@@ -14,7 +14,28 @@ Monorepo con **tres unidades desplegables independientes**:
 | `backend/` | API REST Express + TypeScript | Render |
 | `gemini-proxy/` | Cloudflare Worker que hace de proxy hacia la API de Gemini | Cloudflare |
 
-`docs/` es la documentación de desarrollo. Empieza siempre por `docs/README.md`, que es el índice.
+`docs/` es la documentación de desarrollo. El índice es `docs/README.md`.
+
+## Qué leer
+
+Lee solo la fila de tu tarea. No abras `docs/historico/` para decidir nada.
+
+| Vas a... | Lee | Skill |
+|---|---|---|
+| Retomar el trabajo | `docs/estado/pendientes.md` | |
+| Tocar una pantalla | `docs/diseno/sistema.md` | `cookr-interfaz` |
+| Tocar un endpoint | `docs/referencia/api.md`, solo su apartado | `cookr-endpoint` |
+| Escribir tests | | `cookr-tests` |
+| Mirar la web en un navegador | | `cookr-navegador` |
+| Hacer un bloque del plan | su apartado en `docs/estado/plan-2026-09.md` | `/cookr-prompt` para prepararlo |
+| Subir dependencias | `docs/estado/auditoria-2026-12.md` | |
+| Desplegar | `REVISION_DESPLIEGUE.md` | `/cookr-despliegue` |
+| Cerrar una sesión | | `/cookr-cerrar` |
+| Cambiar hooks, agentes o skills | `docs/referencia/herramientas.md` | |
+
+Para explorar la web, `agent-browser` con salida acotada (`read --filter`, `snapshot -i -c`). Playwright MCP
+solo si falla. Los agentes de `.claude/agents/` revisan al cerrar un bloque, de uno en uno, y no arreglan.
+Los hooks de `.claude/hooks/` se prueban con `node scripts/test-hooks.mjs`; si uno corta algo, no lo rodees.
 
 La memoria en LaTeX, la presentación de la defensa y los documentos oficiales del TFG **no están en este repositorio**: viven un nivel por encima, en `4 Curso/`. No son código de Cookr y el `.gitignore` de la raíz los bloquea por si vuelven a aparecer aquí dentro.
 
@@ -64,9 +85,11 @@ cd backend && npm run build && npm run pruebas:ui
 cd backend && npm run migrar:comentarios
 cd backend && npm run recalcular:alergenos
 cd backend && npm run recalcular:alergenos -- --apply    # copia previa en backend/respaldos/
+cd backend && npm run normalizar:alergias                # alergias del perfil → los 14 ids
+cd backend && npm run normalizar:alergias -- --apply     # copia previa; deshacer con -- --restaurar "<fichero>"
 ```
 
-**Hay 286 tests unitarios en el backend** (Jest + ts-jest + Supertest + mongodb-memory-server, desde el 16/07/2026) y **2 E2E en el frontend** (Playwright, desde el 17/07/2026, en `frontend/e2e/`). El frontend no tiene tests unitarios. El CI ejecuta lint, typecheck y `npm test`; el job `deploy` depende de `ci-backend`, así que un test unitario en rojo bloquea el despliegue a Render. El job `e2e` corre aparte y **no** bloquea el deploy a propósito (los E2E son flaky). `ci-gemini-proxy` pasa los 10 tests del Worker (`gemini-proxy/worker.test.js`, con `fetch` simulado) y tampoco está en el `needs` del deploy: el Worker se despliega a mano.
+**Hay 366 tests unitarios en el backend** (Jest + ts-jest + Supertest + mongodb-memory-server, desde el 16/07/2026) y **10 E2E en el frontend** (Playwright, desde el 17/07/2026, en `frontend/e2e/`). El frontend no tiene tests unitarios. El CI ejecuta lint, typecheck y `npm test`; el job `deploy` depende de `ci-backend`, así que un test unitario en rojo bloquea el despliegue a Render. El job `e2e` corre aparte y **no** bloquea el deploy a propósito (los E2E son flaky). `ci-gemini-proxy` pasa los 10 tests del Worker (`gemini-proxy/worker.test.js`, con `fetch` simulado) y tampoco está en el `needs` del deploy: el Worker se despliega a mano. `seguridad` busca secretos con gitleaks, prueba los hooks y lanza `npm audit` como informativo; tampoco bloquea.
 
 Detalles en `/cookr-tests`. Lo que hay que saber antes de tocar nada:
 
@@ -81,6 +104,18 @@ Dos cosas del código de producción que existen por los tests, para que nadie l
 - `app.ts` **calla a morgan cuando `NODE_ENV === "test"`**, o la salida de `npm test` es ilegible.
 
 Ya **no** queda ningún test que fije comportamiento equivocado a propósito: los tres bugs que documentaban se arreglaron en la Fase 2b (17/07/2026) y los tests están del derecho.
+
+### Tests barrera: fallan si te saltas una regla de este fichero
+
+Desde el 04/10/2026 (F9.2 y F10.3). No prueban una función: recorren los routers o leen el código fuente. Si uno se pone en rojo, lo normal es que la regla se haya roto, no que el test esté viejo.
+
+- **Un `POST`, `PUT` o `PATCH` nuevo necesita `validarBody`** o entrar en la lista `SIN_CUERPO` de `tests/barreras.test.ts`, que es solo para rutas que no leen `req.body` (los interruptores de me gusta, guardar y seguir, y `chat/receta-despensa`).
+- **Nada de `services/`, `controllers/`, `routes/` ni `middlewares/` importa de `models/`.** Lo vigila el mismo fichero.
+- **Una variable nueva leída con `process.env` tiene que estar en el `.env.example` de su paquete**, y una que se deje de leer tiene que salir de él. Las dos direcciones, en backend y frontend. `NEXTAUTH_URL` y `NEXTAUTH_SECRET` son la excepción declarada: las lee NextAuth.
+- **Los 14 alérgenos son los mismos en cuatro sitios**: los dos catálogos, `opcionesUsuario.ts` y el mapa de `frontend/src/components/common/chipAlergeno.tsx`, que devuelve `null` con un id que no conoce. `tests/alergenos.deteccion.test.ts`.
+- **Un endpoint nuevo se documenta en `docs/referencia/api.md`** en el mismo cambio, con su título `### MÉTODO /api/ruta`, su línea de **Auth** y la cifra total actualizada. `tests/contrato.api.test.ts` compara el documento con los routers montados y falla en las dos direcciones.
+
+`tests/helpers/rutas.ts` saca los endpoints de `app._router` (Express 4). Si se sube a Express 5, ese helper hay que rehacerlo y las barreras lo dirán: comprueban que encuentran al menos 30 endpoints.
 
 ## Arquitectura: lo que no se ve leyendo un solo fichero
 
@@ -109,6 +144,10 @@ El `token` sale de `useSession()` → `session.user.backendToken`. Si añades un
 **Nunca metas un `data:` URI (base64) en el token de NextAuth.** Revienta la cookie de sesión y rompe el login. En `lib/auth.ts` hay filtros explícitos para esto: las fotos base64 viven en el perfil del backend, en la sesión solo van URLs `http(s)`.
 
 Las rutas protegidas del cliente se declaran en el `matcher` de `frontend/src/middleware.ts` (`next-auth/middleware`). Una página nueva que requiera sesión hay que añadirla ahí.
+
+`/recetas/[id]` **no** está en el `matcher` a propósito: el detalle es público (`docs/decisiones/0001-detalle-receta-publico.md`). Cualquier acción nueva en esa página que llame a un endpoint autenticado tiene que pasar por `useAccionConSesion()`, que manda al visitante al login en vez de lanzar la petición y comerse un 401.
+
+**El destino tras el login se valida en un solo sitio: `destinoTrasLogin()` de `frontend/src/lib/destinoTrasLogin.ts`.** El `callbackUrl` viene de la URL y lo puede escribir cualquiera, así que solo vale una ruta interna (empieza por `/`, no por `//` ni `/\`, sin tabuladores ni saltos de línea); todo lo demás cae en `/home`. Lo usan los tres caminos: credenciales (`useAuth`), Google (`BotonGoogle`, vía `rutaCompletarPerfil()`) y `/completar-perfil`, que conserva el destino en su propio `?callbackUrl=` para que un usuario nuevo vuelva a donde iba al terminar. Cualquier redirección nueva que salga de un parámetro de la URL pasa por esa función; no escribas otra validación ni hagas `router.push(searchParams.get(...))` a pelo, que eso es una redirección abierta. `frontend/e2e/loginCallbackUrl.spec.ts` lo fija.
 
 ### Backend: capas estrictas
 
@@ -192,21 +231,27 @@ Los mensajes de commit sí van en inglés e imperativo.
 - Los dos limitadores comparten store vía `lib/rateLimitStore.ts`: **Redis (Upstash) si `UPSTASH_REDIS_URL` y `UPSTASH_REDIS_TOKEN` están definidas, memoria si no.** El fallback en memoria se reinicia en cada redeploy; el de Redis sobrevive. `reiniciarLimitesAuth()` (que usa `tests/setup.ts`) reinicia todos los stores registrados.
 - **`req.ip` no es la IP del usuario en Render.** Por delante hay Cloudflare y un balanceador interno, y con `trust proxy 1` `req.ip` sale `10.x`, que toma unos tres valores para toda la web (comprobado en producción el 29/09/2026). Por eso `rateLimitAuth.ts` cuenta con `ipDelCliente()` de `lib/ipCliente.ts`. Primero mira `x-client-ip`, pero solo si llega con `x-client-ip-token` igual a `CLIENT_IP_TOKEN`: lo manda NextAuth (`frontend/src/lib/ipCliente.ts`) en el login y en el de Google, que salen del servidor de Vercel y no del navegador. Si no, usa `cf-connecting-ip`, que es de fiar porque Cloudflare bloquea una falsa (error 1000); si Render deja de ir detrás de Cloudflare, deja de serlo y cualquiera puede rotarla. `req.ip` queda como último recurso. `trust proxy 1` se queda en `app.ts` para el paso 3; no lo subas pensando que arregla esto. Una llamada nueva a una ruta limitada que salga del servidor de Next tiene que llevar `...cabecerasIpCliente()` o todos sus usuarios compartirán cupo.
 - Con `npm run dev`, abrir cualquier diálogo, *sheet* o *drawer* saca `Function components cannot be given refs` en `DialogOverlay` y compañía. Los componentes de `components/ui/` son de shadcn v4, pensados para React 19, y Cookr va con React 18. Solo sale en desarrollo y no rompe nada; quitarlo es pasar `components/ui/` a `forwardRef` o subir a React 19.
+- **Next 14 tiene avisos críticos sin parche** y su arreglo es subir a la 15 (SEG-1 en `docs/estado/auditoria-2026-12.md`). No lo intentes con `npm audit fix --force`: salta a la 16.
+- El modo cocina (`modoCocina.tsx`) lo usan el detalle y la previsualización de crear receta. Si cambias sus props, mira los dos.
 - Versiones reales: **Next 14.2.35, React 18, Express 4.19, Tailwind 4, Node ≥20**. Muchos ejemplos de shadcn y de la doc de Next ya asumen Next 15 y React 19: no los copies tal cual.
 
 ## Entorno
 
 Plantillas en `backend/.env.example` y `frontend/.env.example`.
 
-Backend: `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `SENDER_EMAIL` (obligatoria), `REPLY_TO_EMAIL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_BASE_URL`, `GEMINI_PROXY_TOKEN`, `PEXELS_API_KEY`, `EDAMAM_APP_ID`, `EDAMAM_APP_KEY`, `USDA_API_KEY`,
-`GOOGLE_CLIENT_ID`, `CLIENT_IP_TOKEN`.
+Backend: `PORT`, `NODE_ENV`, `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `SENDER_EMAIL` (obligatoria), `SENDER_NAME`, `REPLY_TO_EMAIL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MAX_LLAMADAS_DIA`, `GEMINI_BASE_URL`, `GEMINI_PROXY_TOKEN`, `PEXELS_API_KEY`, `EDAMAM_APP_ID`, `EDAMAM_APP_KEY`, `USDA_API_KEY`,
+`GOOGLE_CLIENT_ID`, `CLIENT_IP_TOKEN`, `CLOUDINARY_URL`, `UPSTASH_REDIS_URL`, `UPSTASH_REDIS_TOKEN`.
+
+La lista sale de un `grep` de `process.env` en `backend/src` y `frontend/src` (30/09/2026) y cuadra una a una con los dos `.env.example`. Si añades una variable al código, añádela a su plantilla y aquí.
+
+Con las plantillas copiadas tal cual el backend no arranca: `MONGODB_URI` es un marcador y sale con `EBADNAME`. Con `MONGODB_URI` y `JWT_SECRET` rellenos arranca, pero sin Mailjet el registro responde 201 y el correo de verificación no sale, así que en local la cuenta se verifica a mano en la base (como hacen los E2E).
 
 `GOOGLE_CLIENT_ID` tiene que valer **lo mismo** en el backend y en el frontend: el backend lo usa
 como `audience` al verificar el `id_token` de Google en `lib/googleAuth.ts`. Si falta, `POST /api/auth/google` responde 503 en vez de dejar pasar a nadie.
 
 `CLIENT_IP_TOKEN` también tiene que valer lo mismo en los dos lados. Si falta en cualquiera, nada se rompe, pero el login y el de Google vuelven a contar por la IP de Vercel (ver trampas). El backend avisa al arrancar en producción si no la tiene.
 
-Frontend: `NEXT_PUBLIC_API_URL` (apunta a `/api` del backend), `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLIENT_IP_TOKEN` (solo servidor, nunca con `NEXT_PUBLIC_`).
+Frontend: `NEXT_PUBLIC_API_URL` (apunta a `/api` del backend; sin ella en Vercel el frontend llama a `localhost:4000`), `NEXTAUTH_URL`, `NEXTAUTH_SECRET` (estas dos las lee NextAuth, no el código), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CLIENT_IP_TOKEN` (solo servidor, nunca con `NEXT_PUBLIC_`).
 
 ## Despliegue
 

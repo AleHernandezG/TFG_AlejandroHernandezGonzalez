@@ -6,6 +6,7 @@ import { useDebounce } from '@/hooks/useDebounce'
 import { HeaderDiscover } from './headerDiscover'
 import { TarjetaDiscover } from './tarjetaDiscover'
 import { EstadoVacioDiscover } from './estadoVacioDiscover'
+import { FiltrosActivos } from '@/components/common/filtrosActivos'
 import { ChipsCategoria } from './chipsCategoria'
 import { CATEGORIAS_DISCOVER, SUGERENCIAS_POPULARES } from '@/features/discover/data/datosDiscover'
 import type { CategoriaDiscover, TabDiscover } from '@/features/discover/types/discover.types'
@@ -43,6 +44,8 @@ export function ContenidoDiscover() {
 
   const queryDebounced = useDebounce(query, 300)
   const buscando = queryDebounced.length > 0
+  const hayFiltros =
+    categoria !== 'Todos' || Object.values(filtrosAvanzados).some((valores) => valores.length > 0)
 
   const {
     data,
@@ -77,6 +80,8 @@ export function ContenidoDiscover() {
 
   function handleLimpiar() {
     setQuery('')
+    setCategoria('Todos')
+    setFiltrosAvanzados({ dietas: [], alergenos: [], dificultad: [] })
   }
 
   function handleSugerencia(s: string) {
@@ -92,6 +97,8 @@ export function ContenidoDiscover() {
         onFiltrosChange={setFiltrosAvanzados}
       />
 
+      <FiltrosActivos filtros={filtrosAvanzados} onChange={setFiltrosAvanzados} className="px-5" />
+
       <ChipsCategoria
         categorias={CATEGORIAS_DISCOVER}
         activa={categoria}
@@ -99,7 +106,7 @@ export function ContenidoDiscover() {
       />
 
       <AnimatePresence mode="wait">
-        {!isLoading && buscando && recetas.length === 0 ? (
+        {!isLoading && (buscando || hayFiltros) && recetas.length === 0 ? (
           <motion.div
             key="vacio"
             initial={{ opacity: 0 }}
@@ -158,7 +165,7 @@ export function ContenidoDiscover() {
 
             {/* Grid */}
             {isLoading ? (
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 px-5 pb-28">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 px-5 pb-28">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <SkeletonTarjeta key={i} />
                 ))}
@@ -187,7 +194,7 @@ export function ContenidoDiscover() {
                   variants={variantesGrid}
                   initial="oculto"
                   animate="visible"
-                  className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 px-5"
+                  className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 px-5"
                 >
                   {recetas.map((receta) => (
                     <motion.div key={receta.id} variants={varianteTarjeta}>
@@ -199,7 +206,7 @@ export function ContenidoDiscover() {
                 <div ref={sentinelRef} className="h-10" />
 
                 {isFetchingNextPage && (
-                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 px-5 pb-28">
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 px-5 pb-28">
                     <SkeletonTarjeta />
                     <SkeletonTarjeta />
                   </div>

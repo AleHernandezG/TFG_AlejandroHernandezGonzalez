@@ -3,7 +3,7 @@ import { SidebarNavPc } from '@/features/recetas/components'
 
 export const metadata = {
   title: 'Discover · Cookr',
-  description: 'Descubre recetas trending, eventos culinarios e inspiración gastronómica.',
+  description: 'Recetas del momento, eventos culinarios e inspiración gastronómica.',
 }
 
 export default function DiscoverPage() {

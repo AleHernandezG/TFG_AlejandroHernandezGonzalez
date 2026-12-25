@@ -14,14 +14,14 @@ red, es otra cosa distinta de una pestaña del navegador.
 
 | Pieza | Estado |
 |---|---|
-| `next-pwa@5.6.0` | **Declarada en `package.json` y nunca importada.** `next.config.mjs` no la usa |
+| `next-pwa` | Desinstalada el 25/12/2026. Estaba declarada y nadie la importaba |
 | Manifiesto | No existe |
 | Service worker | No existe |
 | Iconos | Solo `src/app/icon.svg` (100×100, cuadrado redondeado `#9a5a2d` con un gorro de cocinero `#fdf7f0`) |
 | `public/` | Solo `alergenos/` e `images/` |
 | Metadatos | `app/layout.tsx` exporta `title` y `description`. Sin `themeColor`, sin `viewport`, sin `appleWebApp` |
 
-Lo primero es quitar `next-pwa` del `package.json`. La versión 5.6.0 es de 2022, no tiene soporte
+`next-pwa` ya no está en el `package.json` (25/12/2026). La versión 5.6.0 es de 2022, no tiene soporte
 oficial de App Router y arrastra un Workbox antiguo. El sucesor del mismo autor es **Serwist**
 (`@serwist/next`), que sí está pensado para App Router y para Next 14. Ese es el que hay que instalar.
 
@@ -236,7 +236,7 @@ en producción y lista lo que falta.
 
 | Bloque | Tiempo |
 |---|---|
-| Quitar `next-pwa`, instalar `@serwist/next`, configurar | 2 h |
+| Instalar `@serwist/next`, configurar | 2 h |
 | Manifiesto, iconos (script de generación incluido), metadatos y `viewport` | 3 h |
 | Service worker con las estrategias de la tabla | 4 h |
 | Página `/offline` y aviso de sin conexión | 2 h |

@@ -28,7 +28,7 @@ Cada hallazgo lleva `UI-XXX`, fichero y línea. Al final hay un orden de ataque.
 | UI-008 | El botón de filtros de Discover no tiene nombre | `contenidoDiscover.tsx` | 10 min | ✅ 18/09 |
 | UI-009 | `<main>` anidado en todas las rutas | `(main)/layout.tsx` + páginas | 30 min | ✅ 28/09 |
 | UI-010 | El FAB tapa un campo del formulario | `navBarInferior.tsx:47` | 20 min | ✅ 18/09 |
-| UI-011 | No hay tablet: de 767 a 1023 se ve el móvil estirado | `page.tsx` × 5 | 3 h | abierto |
+| UI-011 | No hay tablet: de 767 a 1023 se ve el móvil estirado | `page.tsx` × 5 | 3 h | rejillas ✅ 25/12; la barra lateral sigue en `lg` |
 | UI-012 | `ContenidoDiscover` nunca pasa `categoria` al hook | `contenidoDiscover.tsx` | 15 min | ✅ 28/09 |
 
 ---
@@ -550,7 +550,7 @@ drawer de filtros que muestra los alérgenos del perfil bloqueados con enlace al
 regla del sistema en el sitio donde importa. Y «Crear desde descripción (IA)» está justo arriba del
 formulario, que es donde un usuario nuevo va a mirar.
 
-### UI-013 · No hay estado vacío con salida
+### UI-013 · No hay estado vacío con salida ✅ 25/12
 
 Con la despensa vacía, la colección vacía o el feed sin resultados, lo que aparece es un texto centrado
 y poco más. `feedHomePc.tsx:103-112` es el mejor de todos (icono, titular, explicación) y aun así no
@@ -558,7 +558,7 @@ ofrece ninguna acción. Los estados vacíos son la mejor oportunidad de enseñar
 cada uno debería llevar un botón al camino natural («Añadir mi primer ingrediente», «Explorar recetas»,
 «Quitar los filtros»).
 
-### UI-014 · Los filtros activos no se ven una vez cerrado el drawer
+### UI-014 · Los filtros activos no se ven una vez cerrado el drawer ✅ 25/12
 
 Al aplicar filtros en el feed, el drawer se cierra y nada indica que sigan puestos. El botón «Filtros»
 queda idéntico. Si el usuario filtró por dificultad hace diez minutos y ahora no encuentra una receta,

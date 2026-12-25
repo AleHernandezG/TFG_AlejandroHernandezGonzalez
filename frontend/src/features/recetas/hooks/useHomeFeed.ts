@@ -14,6 +14,7 @@ export interface ResultadoHomeFeed {
   hasNextPage: boolean
   isFetchingNextPage: boolean
   fetchNextPage: () => void
+  reintentar: () => void
 }
 
 export function useHomeFeed(
@@ -76,6 +77,11 @@ export function useHomeFeed(
     }
   }
 
+  const reintentar = () => {
+    feedBase.refetch()
+    if (!hayBusquedaOFiltros) feedRecomendado.refetch()
+  }
+
   if (hayBusquedaOFiltros) {
     return {
       posts: recetasBase,
@@ -86,6 +92,7 @@ export function useHomeFeed(
       hasNextPage,
       isFetchingNextPage,
       fetchNextPage,
+      reintentar,
     }
   }
 
@@ -104,5 +111,6 @@ export function useHomeFeed(
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    reintentar,
   }
 }
