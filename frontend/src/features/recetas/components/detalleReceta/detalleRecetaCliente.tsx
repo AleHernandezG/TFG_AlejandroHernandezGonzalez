@@ -19,6 +19,7 @@ type Props = {
 export function DetalleRecetaCliente({ receta }: Props) {
   const router = useRouter()
   const conSesion = useAccionConSesion()
+  const [porciones, setPorciones] = useState(receta.porciones)
   const [guardado, setGuardado] = useState(receta.guardado)
   const { mutate: mutarGuardado } = useToggleGuardado(receta.id)
 
@@ -49,12 +50,18 @@ export function DetalleRecetaCliente({ receta }: Props) {
             ingredientes={receta.ingredientes}
             macros={receta.macros}
             porcionesBase={receta.porciones}
+            porciones={porciones}
+            onPorcionesChange={setPorciones}
           />
         </div>
       </div>
 
       <div className="md:overflow-y-auto md:pt-6">
-        <PasosReceta pasos={receta.pasos} />
+        <PasosReceta
+          pasos={receta.pasos}
+          ingredientes={receta.ingredientes}
+          factor={porciones / receta.porciones}
+        />
         <ComentariosReceta recetaId={receta.id} total={receta.comentarios} />
         <CarruselSimilares recetas={receta.similares} />
       </div>

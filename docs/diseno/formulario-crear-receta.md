@@ -329,7 +329,7 @@ bloques que viven en `components/crearReceta/previsualizacion/`, uno por trozo d
 | `MetaPrevisualizacion` | Las dos píldoras: tiempo y porciones | `tiempo`, `unidadTiempo`, `porciones`, `className` |
 | `IngredientesPrevisualizacion` | Encabezado con el recuento y la lista | `ingredientes` y el hueco `meta` |
 | `NutricionPrevisualizacion` | El marcador de Edamam | nada |
-| `PasosPrevisualizacion` | La lista numerada | `pasos`, `pasoResaltado` y los huecos `acciones` y `controles` |
+| `PasosPrevisualizacion` | La lista numerada | `pasos` y el hueco `acciones` |
 | `AlergenosPrevisualizacion` | Chips y aviso | `alergenos`; devuelve `null` si no hay ninguno |
 | `DivisorPrevisualizacion` | La línea entre secciones | nada |
 
@@ -337,9 +337,8 @@ Ninguno lee el store. Reciben los datos por props, así que el asistente podrá 
 `useWatch` sin pasar por `useCrearRecetaStore`; quien lee el store es la página de revisar, que es la
 que sabe de dónde vienen los datos. Dos cosas que no son evidentes:
 
-**El modo manos libres no vive dentro de los pasos.** `PasosPrevisualizacion` recibe el botón y la
-barra de controles como huecos y solo sabe qué paso resaltar. `useModoManoLibres` se queda en
-`previsualizacionReceta.tsx`, que es su sitio: leer la receta en voz alta mientras se rellena el paso
+**El modo cocina no vive dentro de los pasos.** `ModoCocina`, que desde el 25 de diciembre sustituye al
+modo manos libres, lo abre `previsualizacionReceta.tsx`, que es su sitio: leer la receta en voz alta mientras se rellena el paso
 4 del asistente no lo pide nadie.
 
 **Las píldoras de tiempo y porciones son un hueco de los ingredientes.** Visualmente caen dentro de

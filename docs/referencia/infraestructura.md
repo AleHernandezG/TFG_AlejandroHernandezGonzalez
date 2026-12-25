@@ -84,7 +84,7 @@ Ver detalle completo en [docs/referencia/estructura-frontend.md](estructura-fron
 
 | Feature | Descripción |
 |---|---|
-| Service Worker (next-pwa) | Caché de recetas visitadas para uso sin conexión wifi |
+| Service Worker | No hay. Está diseñado en `docs/estado/pwa.md`, sin hacer |
 | Web App Manifest | App instalable en móvil, icono en pantalla de inicio, modo standalone |
 | Web Speech API (TTS) | Lee los pasos de la receta en voz alta (Modo Manos Libres) |
 | Navigator Wake Lock | Evita que la pantalla se apague mientras el usuario cocina |

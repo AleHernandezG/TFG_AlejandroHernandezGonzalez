@@ -44,7 +44,7 @@ const HASH_CONTRASENA_E2E = '$2a$04$t5NdDl.kMcjRV.hqWiJPwOvXT7J8QUz/qZ6URbNDCHyF
 
 // Inserta el usuario directamente en vez de registrarlo por la interfaz: el limitador
 // de registro corta a los 5 por IP y hora, y flujoPrincipal.spec.ts ya gasta 2.
-export function crearUsuarioVerificado(opciones: { perfilCompleto?: boolean } = {}): Promise<string> {
+export function crearUsuarioVerificado(opciones: { perfilCompleto?: boolean; alergias?: string[] } = {}): Promise<string> {
   return conBD(async (db) => {
     const correo = correoUnico('login')
     await db.collection('usuarios').insertOne({
@@ -55,7 +55,7 @@ export function crearUsuarioVerificado(opciones: { perfilCompleto?: boolean } = 
       proveedor: 'local',
       cuentaVerificada: true,
       perfilCompleto: opciones.perfilCompleto ?? true,
-      alergias: [],
+      alergias: opciones.alergias ?? [],
       preferencias: [],
       recetasGuardadas: [],
       seguidos: [],
@@ -67,7 +67,7 @@ export function crearUsuarioVerificado(opciones: { perfilCompleto?: boolean } = 
   })
 }
 
-export function crearRecetaPublicada(titulo: string): Promise<string> {
+export function crearRecetaPublicada(titulo: string, cambios: { pasos?: string[] } = {}): Promise<string> {
   return conBD(async (db) => {
     const { insertedId: autorId } = await db.collection('usuarios').insertOne({
       nombre: 'Autora E2E',
@@ -98,6 +98,7 @@ export function crearRecetaPublicada(titulo: string): Promise<string> {
       numComentarios: 0,
       esEvento: false,
       fechaPublicacion: new Date(),
+      ...cambios,
     })
 
     return insertedId.toHexString()

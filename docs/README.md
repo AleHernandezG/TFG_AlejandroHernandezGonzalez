@@ -1,6 +1,6 @@
 # Documentación de Cookr
 
-157 ficheros. La mayoría son de marzo a junio de 2026 y describen decisiones de sprints que ya se
+162 ficheros. La mayoría son de marzo a junio de 2026 y describen decisiones de sprints que ya se
 cerraron. Este índice existe para que no haya que abrir ninguno para saber cuál sirve.
 
 Cada carpeta responde a una pregunta distinta. Si dudas de dónde va algo nuevo, la pregunta te lo
@@ -31,7 +31,7 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | Vas a... | Lee |
 |---|---|
 | Tocar cualquier cosa | `../CLAUDE.md` |
-| Saber qué está roto ahora mismo | `estado/auditoria-2026-09.md` |
+| Saber qué está roto ahora mismo | `estado/auditoria-2026-12.md` y, para lo anterior, `estado/auditoria-2026-09.md` |
 | Saber qué toca hacer y en qué orden | `estado/plan-2026-09.md` |
 | Retomar el trabajo tras unos días sin tocarlo | `estado/pendientes.md` |
 | Probar lo último que se hizo y commitearlo | `estado/por-probar.md` |
@@ -46,8 +46,9 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | Desplegar o revisar producción | `../REVISION_DESPLIEGUE.md` |
 | Entender la infraestructura y los servicios externos | `referencia/infraestructura.md` |
 | Saber dónde va cada fichero del frontend | `referencia/estructura-frontend.md` |
-| Cambiar cómo trabajamos con Claude Code | `referencia/metodo-cookr.md` |
-| Maquetar una pantalla | `diseno/stitch/` |
+| Cambiar cómo trabajamos con Claude Code | `referencia/herramientas.md`, y `referencia/metodo-cookr.md` para el porqué |
+| Preparar la sesión de un bloque | `estado/prompts/PLANTILLA.md` |
+| Maquetar una pantalla | `diseno/sistema.md`; las maquetas originales, en `diseno/stitch/` |
 
 ---
 
@@ -56,6 +57,8 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | Documento | Qué es |
 |---|---|
 | `auditoria-2026-09.md` | Auditoría del 4 de septiembre. Cada hallazgo con fichero, línea, impacto y arreglo |
+| `auditoria-2026-12.md` | Auditoría de la web del 25 de diciembre: dependencias con avisos graves, lo que queda en la interfaz y comparación con otras aplicaciones |
+| `prompts/` | La plantilla y los prompts de arranque de cada bloque. Los ya lanzados no se tocan |
 | `plan-2026-09.md` | El plan que sale de esa auditoría. Bloques F0 y F6 a F12, con criterio de cierre comprobable |
 | `pruebas-manuales.md` | Lo que los tests no pueden comprobar: Google real, entrega de correo, el proxy. Con pasos y síntomas |
 | `diario.md` | Una entrada por sesión de trabajo |
@@ -66,7 +69,7 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | `por-probar.md` | Lo que salió de la sesión del 4 de octubre: qué se hizo en cada bloque, cómo probarlo paso a paso, lo que no se pudo comprobar y los textos de commit y de PR. Se reescribe en cada sesión que deje trabajo sin commitear |
 | `prompt-2026-10.md` | El prompt de arranque de la sesión del 4 de octubre: `callbackUrl`, test de seguir, F9.2, medición de F9.1, F10.3 y F10.4. Guardado tal cual se pegó; no se actualiza |
 
-Los nueve primeros se actualizan. El resto de la carpeta `docs/`, no.
+Todos se actualizan menos los prompts ya lanzados. El resto de la carpeta `docs/`, en general, no.
 
 ---
 

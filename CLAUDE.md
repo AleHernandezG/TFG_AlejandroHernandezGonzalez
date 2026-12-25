@@ -14,7 +14,28 @@ Monorepo con **tres unidades desplegables independientes**:
 | `backend/` | API REST Express + TypeScript | Render |
 | `gemini-proxy/` | Cloudflare Worker que hace de proxy hacia la API de Gemini | Cloudflare |
 
-`docs/` es la documentación de desarrollo. Empieza siempre por `docs/README.md`, que es el índice.
+`docs/` es la documentación de desarrollo. El índice es `docs/README.md`.
+
+## Qué leer
+
+Lee solo la fila de tu tarea. No abras `docs/historico/` para decidir nada.
+
+| Vas a... | Lee | Skill |
+|---|---|---|
+| Retomar el trabajo | `docs/estado/pendientes.md` | |
+| Tocar una pantalla | `docs/diseno/sistema.md` | `cookr-interfaz` |
+| Tocar un endpoint | `docs/referencia/api.md`, solo su apartado | `cookr-endpoint` |
+| Escribir tests | | `cookr-tests` |
+| Mirar la web en un navegador | | `cookr-navegador` |
+| Hacer un bloque del plan | su apartado en `docs/estado/plan-2026-09.md` | `/cookr-prompt` para prepararlo |
+| Subir dependencias | `docs/estado/auditoria-2026-12.md` | |
+| Desplegar | `REVISION_DESPLIEGUE.md` | `/cookr-despliegue` |
+| Cerrar una sesión | | `/cookr-cerrar` |
+| Cambiar hooks, agentes o skills | `docs/referencia/herramientas.md` | |
+
+Para explorar la web, `agent-browser` con salida acotada (`read --filter`, `snapshot -i -c`). Playwright MCP
+solo si falla. Los agentes de `.claude/agents/` revisan al cerrar un bloque, de uno en uno, y no arreglan.
+Los hooks de `.claude/hooks/` se prueban con `node scripts/test-hooks.mjs`; si uno corta algo, no lo rodees.
 
 La memoria en LaTeX, la presentación de la defensa y los documentos oficiales del TFG **no están en este repositorio**: viven un nivel por encima, en `4 Curso/`. No son código de Cookr y el `.gitignore` de la raíz los bloquea por si vuelven a aparecer aquí dentro.
 
@@ -68,7 +89,7 @@ cd backend && npm run normalizar:alergias                # alergias del perfil �
 cd backend && npm run normalizar:alergias -- --apply     # copia previa; deshacer con -- --restaurar "<fichero>"
 ```
 
-**Hay 366 tests unitarios en el backend** (Jest + ts-jest + Supertest + mongodb-memory-server, desde el 16/07/2026) y **8 E2E en el frontend** (Playwright, desde el 17/07/2026, en `frontend/e2e/`). El frontend no tiene tests unitarios. El CI ejecuta lint, typecheck y `npm test`; el job `deploy` depende de `ci-backend`, así que un test unitario en rojo bloquea el despliegue a Render. El job `e2e` corre aparte y **no** bloquea el deploy a propósito (los E2E son flaky). `ci-gemini-proxy` pasa los 10 tests del Worker (`gemini-proxy/worker.test.js`, con `fetch` simulado) y tampoco está en el `needs` del deploy: el Worker se despliega a mano.
+**Hay 366 tests unitarios en el backend** (Jest + ts-jest + Supertest + mongodb-memory-server, desde el 16/07/2026) y **10 E2E en el frontend** (Playwright, desde el 17/07/2026, en `frontend/e2e/`). El frontend no tiene tests unitarios. El CI ejecuta lint, typecheck y `npm test`; el job `deploy` depende de `ci-backend`, así que un test unitario en rojo bloquea el despliegue a Render. El job `e2e` corre aparte y **no** bloquea el deploy a propósito (los E2E son flaky). `ci-gemini-proxy` pasa los 10 tests del Worker (`gemini-proxy/worker.test.js`, con `fetch` simulado) y tampoco está en el `needs` del deploy: el Worker se despliega a mano. `seguridad` busca secretos con gitleaks, prueba los hooks y lanza `npm audit` como informativo; tampoco bloquea.
 
 Detalles en `/cookr-tests`. Lo que hay que saber antes de tocar nada:
 
@@ -210,6 +231,8 @@ Los mensajes de commit sí van en inglés e imperativo.
 - Los dos limitadores comparten store vía `lib/rateLimitStore.ts`: **Redis (Upstash) si `UPSTASH_REDIS_URL` y `UPSTASH_REDIS_TOKEN` están definidas, memoria si no.** El fallback en memoria se reinicia en cada redeploy; el de Redis sobrevive. `reiniciarLimitesAuth()` (que usa `tests/setup.ts`) reinicia todos los stores registrados.
 - **`req.ip` no es la IP del usuario en Render.** Por delante hay Cloudflare y un balanceador interno, y con `trust proxy 1` `req.ip` sale `10.x`, que toma unos tres valores para toda la web (comprobado en producción el 29/09/2026). Por eso `rateLimitAuth.ts` cuenta con `ipDelCliente()` de `lib/ipCliente.ts`. Primero mira `x-client-ip`, pero solo si llega con `x-client-ip-token` igual a `CLIENT_IP_TOKEN`: lo manda NextAuth (`frontend/src/lib/ipCliente.ts`) en el login y en el de Google, que salen del servidor de Vercel y no del navegador. Si no, usa `cf-connecting-ip`, que es de fiar porque Cloudflare bloquea una falsa (error 1000); si Render deja de ir detrás de Cloudflare, deja de serlo y cualquiera puede rotarla. `req.ip` queda como último recurso. `trust proxy 1` se queda en `app.ts` para el paso 3; no lo subas pensando que arregla esto. Una llamada nueva a una ruta limitada que salga del servidor de Next tiene que llevar `...cabecerasIpCliente()` o todos sus usuarios compartirán cupo.
 - Con `npm run dev`, abrir cualquier diálogo, *sheet* o *drawer* saca `Function components cannot be given refs` en `DialogOverlay` y compañía. Los componentes de `components/ui/` son de shadcn v4, pensados para React 19, y Cookr va con React 18. Solo sale en desarrollo y no rompe nada; quitarlo es pasar `components/ui/` a `forwardRef` o subir a React 19.
+- **Next 14 tiene avisos críticos sin parche** y su arreglo es subir a la 15 (SEG-1 en `docs/estado/auditoria-2026-12.md`). No lo intentes con `npm audit fix --force`: salta a la 16.
+- El modo cocina (`modoCocina.tsx`) lo usan el detalle y la previsualización de crear receta. Si cambias sus props, mira los dos.
 - Versiones reales: **Next 14.2.35, React 18, Express 4.19, Tailwind 4, Node ≥20**. Muchos ejemplos de shadcn y de la doc de Next ya asumen Next 15 y React 19: no los copies tal cual.
 
 ## Entorno

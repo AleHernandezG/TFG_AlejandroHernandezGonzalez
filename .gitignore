@@ -55,3 +55,6 @@ ehthumbs.db
 /Cookr_TFG_Presentacion.pptx
 /ODCUTGF/
 /TFG-DOcumenatacion/
+
+# Claude Code: huella del ultimo npm test en verde (hook comprobar-backend)
+.claude/.ultima-verificacion-*

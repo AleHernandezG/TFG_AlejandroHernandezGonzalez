@@ -15,23 +15,29 @@ export function EstadoVacioDiscover({ query, sugerencias, onLimpiar, onSugerenci
       </div>
 
       <h2 className="mb-2 text-xl font-extrabold text-foreground">
-        Vaya, el plato está vacío
+        Sin resultados
       </h2>
       <p className="mb-8 text-sm text-muted-foreground leading-relaxed max-w-xs">
-        No encontramos recetas para{' '}
-        <span className="font-semibold text-brand-texto">«{query}»</span>.{' '}
-        Intenta con otros ingredientes o descubre nuevas tendencias.
+        {query ? (
+          <>
+            No hay recetas para{' '}
+            <span className="font-semibold text-brand-texto">«{query}»</span> con los filtros que
+            tienes puestos.
+          </>
+        ) : (
+          'Ninguna receta cumple todos los filtros a la vez.'
+        )}
       </p>
 
       <button
         onClick={onLimpiar}
-        className="mb-10 flex items-center gap-2 rounded-2xl bg-brand px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-brand-foreground shadow-[0px_4px_16px_oklch(0.55_0.18_50/0.3)]"
+        className="mb-10 flex items-center gap-2 rounded-2xl bg-brand px-8 py-3.5 text-sm font-bold text-brand-foreground"
       >
         <RotateCcw size={15} />
-        Limpiar búsqueda
+        Quitar búsqueda y filtros
       </button>
 
-      <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+      <p className="mb-4 text-sm font-semibold text-muted-foreground">
         Sugerencias populares
       </p>
       <div className="flex flex-wrap justify-center gap-2">

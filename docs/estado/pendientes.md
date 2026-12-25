@@ -1,36 +1,34 @@
 # Qué falta en Cookr
 
-Foto a 4 de octubre de 2026. Sacada del plan, la auditoría, el diario y el código. Los logs de GitHub
-Actions del final siguen siendo los del 30 de septiembre: la sesión del 4 de octubre no usó `gh`. Si
+Foto a 25 de diciembre de 2026. Sacada del plan, las auditorías, el diario y el código. Los logs de GitHub
+Actions del final siguen siendo los del 30 de septiembre. Si
 algo de aquí choca con `plan-2026-09.md`, manda el plan.
 
 ---
 
 ## Dónde estás ahora mismo
 
-Estás en la rama `feat/barreras-contrato-callback`, que sale de `develop` (`aac6214`, el merge del
-PR #53). Tiene seis bloques hechos y **sin commitear**: el `callbackUrl` tras el login, el test del
-endpoint de seguir (con un bug arreglado), las barreras de F9.2, la medición de F9.1, el contrato de
-la API (F10.3) y las fichas de decisiones (F10.4). 366 tests en verde en 26 ficheros, lint y tipos
-limpios en los dos lados y 10 tests del Worker.
+Estás en `chore/metodo-y-mejoras-web`, **sin commitear**. Lleva F11 (hooks, agentes, skills), el modo
+cocina, los filtros visibles, los estados vacíos, las rejillas de tablet y un job de seguridad en el CI.
+Sale de `feat/barreras-contrato-callback`, que está subida y **sin PR**: ese va primero.
 
-Los E2E son 8. En local pasan 7 a la primera; el del registro (`flujoPrincipal.spec.ts`) solo pasa
-cuando `next dev` ya ha compilado las páginas. El detalle está en `por-probar.md`.
+El PR #54 (`develop` a `main`, F8) sigue abierto.
 
-El PR #52 (tests del Worker, B7 y B8) está en `main`. El PR #53 (F8) está en `develop` y **todavía no
-en `main`**.
+366 tests del backend en 26 ficheros, 10 del Worker, 10 E2E y 43 de los hooks, todos en verde en local.
 
-Cómo probar cada bloque, y los textos de commit y de PR, están en `por-probar.md`.
+Lo más urgente es SEG-1: Next 14 tiene avisos críticos sin parche. El prompt está listo en
+`docs/estado/prompts/seg-1-next-15.md`.
 
-`docs/pr.md` sigue vacío y sin añadir a git: o lo rellenas o lo borras.
+Cómo probar lo de esta rama, y los textos de commit y de PR, en `docs/estado/por-probar.md`.
 
 ---
 
 ## Lo siguiente, en este orden
 
-1. **Probar la rama** siguiendo `por-probar.md`, commitear (un commit por bloque, los mensajes están
-   allí) y abrir el PR contra `develop`.
-2. **`develop` → `main`**, que lleva F8 y esta rama a producción.
+1. **PR de `feat/barreras-contrato-callback`** contra `develop`, y detrás el de `chore/metodo-y-mejoras-web`
+   siguiendo `por-probar.md`. Luego **`develop` → `main`**.
+2. **SEG-1: subir a Next 15**, con el prompt de `prompts/`. Después SEG-2 (Mongoose 9) y SEG-3 (Zod 4),
+   en `auditoria-2026-12.md`.
 3. **En cuanto Render esté Live, normalizar las alergias del perfil en Atlas**, primero en seco y luego
    con `-- --apply`. Desde el despliegue de F8, un perfil con «gluten» guardado da 400 si su dueño toca
    las preferencias, así que no conviene dejarlo para otro día. Pasos exactos abajo.
@@ -81,7 +79,8 @@ quita a mano. Para deshacer, el `--apply` imprime el comando exacto
 | Login y `callbackUrl` | Tras entrar se vuelve a la página de la que se venía, con credenciales, con Google y pasando por `/completar-perfil`. Solo rutas internas (sin commitear) |
 | Seguir | `POST /api/usuarios/:id/seguir` tiene tests propios. Dos llamadas a la vez daban 500 y podían dejar la relación a medias; ahora es atómico (sin commitear) |
 | B7, B8 | Límite de login por IP real y restos menores |
-| UI | UI-001 a UI-010, UI-012 y UI-016 |
+| UI | UI-001 a UI-010, UI-012 a UI-014 y UI-016. UI-011, las rejillas |
+| F11 | Hooks, agentes y skills (`referencia/herramientas.md`), sin commitear |
 
 ### A medias
 
@@ -99,14 +98,14 @@ quita a mano. Para deshacer, el `--apply` imprime el comando exacto
 
 | Bloque | Qué es | Coste estimado |
 |---|---|---|
-| F11 | Hooks y skills del método de trabajo | 1 día |
 | F13 | Respuestas del chat en streaming (SSE). No hay nada en el código | 2 días |
 | F14 | Despensa con unidades normalizadas y "he cocinado esta receta". **Tapona casi todo F12** | 2,5 días |
 | F15 | Búsqueda que perdone tildes y erratas | 1,5 días |
 | F12 | Producto: planificador, lista de la compra, modo cocina, importar recetas... | ~12 días las dos primeras tandas |
 | PWA | Instalar Cookr como app (`pwa.md`) | diseñado, sin hacer |
 | Eventos | Eventos semanales de verdad (`eventos.md`) | diseñado, sin hacer |
-| UI | UI-011 (tablet 768-1023 px sin diseño), UI-013, UI-014, UI-015, UI-017 | |
+| SEG-1 a SEG-3 | Next 15, Mongoose 9 y Zod 4 (`auditoria-2026-12.md`). **Va antes que lo demás** | 2 a 3 días |
+| UI | UI-011 (barra lateral en tablet), UI-015, UI-017, UI-018 (testimonios inventados) y UI-019 | |
 
 Restos pequeños que siguen ahí: las fotos huérfanas de Cloudinary de antes de REV-005, que hay que
 borrar a mano. Los `console.log` de `backend/src` son 142, pero 139 están en `src/scripts/`, donde son
@@ -146,7 +145,7 @@ Avisos que no rompen nada pero conviene mirar algún día:
 - `actions/cache@v4` apunta a Node 20, que GitHub ya da por obsoleto y fuerza a Node 24. Subir a
   la versión siguiente de la acción lo quita.
 - `npm install` avisa de paquetes viejos que vienen de dependencias de otras: `glob@7`, `glob@10`,
-  `inflight`, `rimraf@2/3` y los `workbox-*` del frontend (de `next-pwa`). No son tuyos directamente;
+  `inflight` y `rimraf@2/3`. Los `workbox-*` se fueron con `next-pwa`. No son tuyos directamente;
   se van al actualizar lo que los arrastra.
 - Avisos de Node sobre `punycode` y `url.parse()`: vienen de las herramientas, no del código de Cookr.
 

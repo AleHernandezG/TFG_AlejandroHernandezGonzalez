@@ -7,7 +7,7 @@ description: Escribir y ejecutar pruebas en Cookr (Jest + Supertest + mongodb-me
 
 ## Estado actual (17/07/2026)
 
-**La infraestructura ya está montada. No la vuelvas a crear.** 80 tests en 6 suites, solo en el backend.
+**La infraestructura ya está montada. No la vuelvas a crear.** 366 tests en 26 ficheros, solo en el backend (25/12/2026). La tabla recoge los primeros; el resto, con `ls backend/tests`.
 
 | Fichero | Qué cubre |
 |---|---|
@@ -21,7 +21,7 @@ description: Escribir y ejecutar pruebas en Cookr (Jest + Supertest + mongodb-me
 | `tests/setup.ts` | Una base de datos por fichero, limpieza, reinicio de limitadores |
 | `tests/helpers/factories.ts` | `crearUsuario`, `crearReceta`, `tokenDe`, tokens de verificación y recuperación |
 
-**El frontend no tiene tests unitarios**, pero **sí hay E2E con Playwright** desde el 17/07/2026: `frontend/e2e/`, dos casos (registro → verificación → login → crear receta, y el rechazo de login sin verificar). Detalle abajo.
+**El frontend no tiene tests unitarios**, pero **sí hay E2E con Playwright** desde el 17/07/2026: `frontend/e2e/`, diez casos en cuatro ficheros: flujo principal, detalle público, `callbackUrl` y modo cocina. Detalle abajo.
 
 ## Ejecutar
 

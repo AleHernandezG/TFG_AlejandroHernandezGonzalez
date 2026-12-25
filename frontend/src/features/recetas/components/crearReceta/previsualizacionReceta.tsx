@@ -2,14 +2,15 @@
 
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Headphones, ChevronLeft, ChevronRight, Play, Pause, X } from 'lucide-react'
+import { ArrowLeft, ChefHat } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCrearRecetaStore } from '@/stores/useCrearRecetaStore'
 import { detectarAlergenos } from '@/features/recetas/utils/detectarAlergenos'
 import { useCrearReceta } from '@/features/recetas/hooks/useCrearReceta'
 import { useFotoPexelsPreview } from '@/features/recetas/hooks/useFotoPexelsPreview'
 import { useMacrosPreview } from '@/features/recetas/hooks/useMacrosPreview'
-import { useModoManoLibres } from '@/features/recetas/hooks/useModoManoLibres'
+import { useModoCocina } from '@/features/recetas/hooks/useModoCocina'
+import { ModoCocina } from '../detalleReceta/modoCocina'
 import {
   HeroPrevisualizacion,
   CabeceraPrevisualizacion,
@@ -25,8 +26,8 @@ export function PrevisualizacionReceta() {
   const router = useRouter()
   const { datos, fotoPreview } = useCrearRecetaStore()
   const { publicar, publicando, error } = useCrearReceta()
-  const { activo, pasoActual, pausado, soportado, iniciar, pausar, reanudar, siguiente, anterior, detener } =
-    useModoManoLibres()
+  const pasos = datos?.pasos.map((paso) => paso.texto) ?? []
+  const cocina = useModoCocina(pasos)
   const { data: fotoPexels, isLoading: buscandoFoto } = useFotoPexelsPreview(datos?.titulo ?? '', !fotoPreview)
   const { data: macros, isLoading: calculandoMacros } = useMacrosPreview(datos?.ingredientes ?? [])
 
@@ -92,40 +93,18 @@ export function PrevisualizacionReceta() {
 
         <PasosPrevisualizacion
           pasos={datos.pasos}
-          pasoResaltado={activo ? pasoActual : null}
           acciones={
-            soportado && !activo ? (
-              <button
-                onClick={() => iniciar(datos.pasos.map((p) => p.texto))}
-                className="flex items-center gap-1.5 bg-(--brand-subtle) text-brand-texto rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide active:scale-95 transition-transform"
-              >
-                <Headphones size={14} />
-                Modo manos libres
-              </button>
-            ) : null
-          }
-          controles={
-            activo ? (
-              <div className="mb-5 flex items-center gap-2 rounded-2xl bg-brand/10 border border-brand/20 px-4 py-2.5">
-                <button onClick={anterior} disabled={pasoActual === 0} className="p-1.5 rounded-full hover:bg-brand/20 disabled:opacity-30 transition-colors text-brand-texto" aria-label="Paso anterior">
-                  <ChevronLeft size={18} />
-                </button>
-                <span className="flex-1 text-center text-xs font-bold text-brand-texto">
-                  Paso {pasoActual + 1} de {datos.pasos.length}
-                </span>
-                <button onClick={pausado ? reanudar : pausar} className="p-1.5 rounded-full hover:bg-brand/20 transition-colors text-brand-texto" aria-label={pausado ? 'Reanudar' : 'Pausar'}>
-                  {pausado ? <Play size={16} /> : <Pause size={16} />}
-                </button>
-                <button onClick={siguiente} disabled={pasoActual === datos.pasos.length - 1} className="p-1.5 rounded-full hover:bg-brand/20 disabled:opacity-30 transition-colors text-brand-texto" aria-label="Siguiente paso">
-                  <ChevronRight size={18} />
-                </button>
-                <button onClick={detener} className="p-1.5 rounded-full hover:bg-destructive/10 transition-colors text-destructive ml-1" aria-label="Detener">
-                  <X size={16} />
-                </button>
-              </div>
-            ) : null
+            <button
+              type="button"
+              onClick={() => cocina.cambiarAbierto(true)}
+              className="flex h-11 items-center gap-2 rounded-full bg-(--brand-subtle) px-4 text-sm font-semibold text-brand-texto transition-transform active:scale-95"
+            >
+              <ChefHat size={18} />
+              Probar el modo cocina
+            </button>
           }
         />
+        <ModoCocina control={cocina} pasos={pasos} ingredientes={datos.ingredientes.map((i) => ({ ...i, cantidad: Number(i.cantidad) }))} factor={1} />
 
         {alergenosDetectados.length > 0 && (
           <>
