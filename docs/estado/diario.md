@@ -18,8 +18,9 @@ SEG-3, los PR de Dependabot y la limpieza del repo.
 `backend/`. Cada sesión se abre dentro de su propio worktree: los hooks protegen rutas relativas a la carpeta
 donde se abre Claude, y desde la principal no cubrirían la otra.
 
-**Qué queda a medias.** En producción no se ha probado publicar una receta con foto, subir el avatar ni el
-chat. En local, `agent-browser` decía que pulsaba y varios botones no reaccionaban; con Playwright
+**Qué queda a medias.** Ver en los logs de Render que Upstash responde. La contraseña publicada del seed, que
+era de todas las cuentas `@cookr.dev`, ya está cambiada en Atlas. En producción se ha publicado una receta con foto, cambiado el avatar y usado el chat, y se ha
+dejado todo como estaba. En local, `agent-browser` decía que pulsaba y varios botones no reaccionaban; con Playwright
 funcionaron todos. No se ha mirado por qué.
 
 ---

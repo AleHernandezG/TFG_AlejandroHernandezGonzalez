@@ -27,16 +27,13 @@ limpieza: míralo en git antes de recrearlo.
    repo**, con `prompts/limpieza-repo.md`.
 2. **SEG-3 (Zod 4)**, con `prompts/seg-3-zod-4.md`, cuando SEG-2 esté en `develop`. Los PR #57, #58 y #59
    de Dependabot van detrás, con `prompts/dependabot-2026-12.md`.
-3. **Fijar la versión de Node en Render.** Render usa Node 26 y el CI Node 22, así que se prueba con una
-   versión y se despliega con otra. Hay que poner `NODE_VERSION=22` en las variables de Render.
-   Mejor antes de desplegar SEG-2, que pide Node 20.19 o superior.
-4. **Poner Upstash en Render** (`UPSTASH_REDIS_URL` con la URL REST `https://` y `UPSTASH_REDIS_TOKEN`).
-   Sin eso, el tope diario de Gemini y la caché de IA se borran en cada redeploy. Es lo único que falta
-   para cerrar F7. Después, las comprobaciones del apartado 6 de `pruebas-manuales.md`.
-5. **Probar el límite de login con dos redes de verdad** (móvil con datos y wifi). Desde un solo
+3. **Comprobar Upstash en los logs de Render.** Las variables están puestas, y `NODE_VERSION=22` también.
+   Falta ver `(redis)` en la línea `[Gemini guard]` para cerrar F7. Después, las comprobaciones del apartado 6 de `pruebas-manuales.md`.
+4. **Probar el límite de login con dos redes de verdad** (móvil con datos y wifi). Desde un solo
    ordenador no se puede.
-6. **Cambiar la contraseña de la cuenta de pruebas del seed en Atlas.** Está publicada en el repo y
-   sigue entrando en producción.
+
+La contraseña de las cuentas `@cookr.dev` está cambiada en Atlas. No lances `seed` ni `seed:completo` contra
+Atlas: borran las recetas y los comentarios y vuelven a crear cuentas con la contraseña publicada.
 
 ---
 
@@ -70,7 +67,7 @@ limpieza: míralo en git antes de recrearlo.
 
 | Bloque | Qué falta exactamente |
 |---|---|
-| F7.6 | Las variables de Upstash en Render (ver arriba) |
+| F7.6 | Comprobar en los logs que Upstash responde (ver arriba) |
 | F8.2 en Atlas | La normalización está hecha: 0 cambios de 13 perfiles. Falta el `enum` en `usuarioMongo.ts`, que no se puso mientras pudiera haber datos viejos |
 | F9.1 · Tests del dominio | Medido el 4/10: 72,01 % de sentencias y ningún controlador por debajo del 40 % (el más bajo, `subidasController`, 42,85 %). Las cifras del criterio se cumplen, pero la despensa (`despensaRepository`, 20 %) y el chat (`chatService`, 46,91 %) siguen casi sin tests. Falta decidir si se cierra con las cifras o con las cuatro reglas cubiertas; el desglose está en el plan |
 | Registro y `callbackUrl` | El destino sobrevive al login, pero no al registro con correo: el enlace «Regístrate gratis» del login no lo arrastra y el correo de verificación tampoco. Quien se registra desde una receta acaba en `/home` |
@@ -123,5 +120,5 @@ Avisos que no rompen nada pero conviene mirar algún día:
 
 ## Si solo tienes una tarde
 
-`NODE_VERSION` y Upstash en Render: con lo segundo F7 queda cerrado del todo. Si sobra rato, SEG-2. Lo
+Comprueba Upstash en los logs, que cierra F7. Si sobra rato, SEG-2. Lo
 siguiente gordo después de SEG-3 es F14, que es lo que desbloquea el producto.
