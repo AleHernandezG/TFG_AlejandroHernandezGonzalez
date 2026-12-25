@@ -29,19 +29,14 @@ Lógica de negocio. **No importa Mongoose ni conoce `req`/`res`.** Los errores l
 throw Object.assign(new Error("La receta no existe"), { status: 404 });
 ```
 
-Es el patrón que ya usa `chatService.ts`. Sin él, el controlador devolverá 500.
+Es el patrón que ya usa `chatService.ts`. Sin él, la respuesta será un 500 genérico.
 
 ## 3. Controlador (`backend/src/controllers/`)
 
-Fino: llama al servicio, responde, delega el error. Cada controlador define su propia copia de `manejarError`:
+Fino: llama al servicio, responde, delega el error en el `manejarError` compartido:
 
 ```ts
-type ErrorConStatus = Error & { status?: number };
-
-function manejarError(res: Response, error: unknown): void {
-  const err = error as ErrorConStatus;
-  res.status(err.status ?? 500).json({ error: err.message ?? "Error interno del servidor" });
-}
+import { manejarError } from "../middlewares/errores";
 
 export const recetasController = {
   async obtener(req: Request, res: Response): Promise<void> {
@@ -55,9 +50,7 @@ export const recetasController = {
 };
 ```
 
-Está duplicado en los cuatro controladores. Si trabajas en un controlador nuevo, copia el patrón; si lo unificas, hazlo en todos a la vez.
-
-**No uses `next(error)`.** Ningún controlador lo hace y el middleware global `manejadorErrores` no está preparado (devuelve 500 siempre y descarta `err.status`).
+`manejarError` respeta `err.status` y convierte lo demás en un 500 genérico. No escribas otra copia ni otro formato de error.
 
 ## 4. Esquema Zod (`backend/src/lib/validadores.ts`)
 
@@ -126,10 +119,15 @@ El token siempre sale de `session.user.backendToken` (el JWT del backend), **no*
 
 Si el endpoint respalda una página nueva que requiere sesión, añádela al `matcher` de `frontend/src/middleware.ts`.
 
+## 7. Contrato
+
+Documenta el endpoint en `docs/referencia/api.md` en el mismo cambio: `backend/tests/contrato.api.test.ts` falla si falta. Si escribe pero no lee cuerpo, añádelo a `SIN_CUERPO` en `barreras.test.ts`.
+
 ## Antes de dar por hecho el trabajo
 
 ```bash
-cd backend && npm run lint    # tsc --noEmit
+cd backend && npm run lint    # eslint + tsc
+cd backend && npm test        # barreras y contrato de la API incluidos
 cd frontend && npm run lint && npx tsc --noEmit
 ```
 
