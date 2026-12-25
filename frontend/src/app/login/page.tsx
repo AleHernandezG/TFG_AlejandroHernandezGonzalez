@@ -17,12 +17,13 @@ const caracteristicas = [
 const textShadow = '0 1px 12px rgba(0,0,0,0.95), 0 2px 24px rgba(0,0,0,0.7)'
 
 type PropsPaginaLogin = {
-  searchParams: { callbackUrl?: string | string[] }
+  searchParams: Promise<{ callbackUrl?: string | string[] }>
 }
 
-export default function PaginaLogin({ searchParams }: PropsPaginaLogin) {
+export default async function PaginaLogin({ searchParams }: PropsPaginaLogin) {
+  const parametros = await searchParams
   const callbackUrl =
-    typeof searchParams.callbackUrl === 'string' ? searchParams.callbackUrl : undefined
+    typeof parametros.callbackUrl === 'string' ? parametros.callbackUrl : undefined
 
   return (
     <div className="relative flex min-h-screen">

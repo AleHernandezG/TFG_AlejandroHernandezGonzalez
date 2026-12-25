@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 }
 
 interface Props {
-  searchParams: { email?: string }
+  searchParams: Promise<{ email?: string }>
 }
 
-export default function PaginaVerificacionPendiente({ searchParams }: Props) {
-  const email = searchParams.email ?? ''
+export default async function PaginaVerificacionPendiente({ searchParams }: Props) {
+  const { email = '' } = await searchParams
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">

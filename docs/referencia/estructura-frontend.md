@@ -1,6 +1,6 @@
 # Estructura de Carpetas — Cookr TFG
 
-> **Última actualización:** 2026-04-17 · **Stack:** Next.js 14 App Router · TypeScript · Tailwind · shadcn/ui
+> **Última actualización:** 2026-04-17 · **Stack:** Next.js 15 App Router · TypeScript · Tailwind · shadcn/ui
 
 > Reglas de arquitectura, nomenclatura, barrel exports y patrón de capas → `docs/historico/rules.md`
 
@@ -201,7 +201,7 @@ backend/src/
 
 ```text
 TFG_AlejandroHernandezGonzalez/
-├── frontend/              # Next.js 14 App Router
+├── frontend/              # Next.js 15 App Router
 ├── backend/               # Express + TypeScript
 ├── docs/                  # Documentación del proyecto
 └── scripts/               # Scripts de desarrollo y operaciones

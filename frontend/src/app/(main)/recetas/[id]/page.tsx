@@ -7,8 +7,9 @@ import { DetalleRecetaCliente } from '@/features/recetas/components'
 
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const detalle = await recetasService.obtenerPorId(params.id)
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const detalle = await recetasService.obtenerPorId(id)
   if (!detalle) return { title: 'Receta — Cookr' }
   const { receta } = detalle
   return {
@@ -23,11 +24,12 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default async function PaginaDetalleReceta({ params }: { params: { id: string } }) {
+export default async function PaginaDetalleReceta({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const session = await getServerSession(opcionesAuth)
   const token = session?.user?.backendToken
 
-  const receta = await recetasService.obtenerPorId(params.id, token)
+  const receta = await recetasService.obtenerPorId(id, token)
   if (!receta) notFound()
 
   return <DetalleRecetaCliente receta={receta} />

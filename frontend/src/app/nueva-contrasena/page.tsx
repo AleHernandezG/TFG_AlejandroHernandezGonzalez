@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 interface Props {
-  searchParams: { token?: string }
+  searchParams: Promise<{ token?: string }>
 }
 
 const caracteristicas = [
@@ -19,8 +19,8 @@ const caracteristicas = [
 
 const textShadow = '0 1px 12px rgba(0,0,0,0.95), 0 2px 24px rgba(0,0,0,0.7)'
 
-export default function PaginaNuevaContrasena({ searchParams }: Props) {
-  const token = searchParams.token ?? ''
+export default async function PaginaNuevaContrasena({ searchParams }: Props) {
+  const { token = '' } = await searchParams
 
   return (
     <div className="relative flex min-h-screen">

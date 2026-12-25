@@ -10,12 +10,13 @@ export const metadata: Metadata = {
 };
 
 type PropsPaginaCompletarPerfil = {
-  searchParams: { callbackUrl?: string | string[] };
+  searchParams: Promise<{ callbackUrl?: string | string[] }>;
 };
 
 export default async function PaginaCompletarPerfil({ searchParams }: PropsPaginaCompletarPerfil) {
+  const { callbackUrl } = await searchParams;
   const session = await getServerSession(opcionesAuth);
-  const destino = destinoTrasLogin(searchParams.callbackUrl);
+  const destino = destinoTrasLogin(callbackUrl);
 
   if (!session) redirect("/login");
   if (session.user.perfilCompleto) redirect(destino);
