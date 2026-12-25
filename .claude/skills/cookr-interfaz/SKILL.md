@@ -22,7 +22,7 @@ Lee `docs/diseno/sistema.md`. Si la pantalla sale en `docs/estado/revision-ui-20
 - Un visitante puede ver `/recetas/[id]`: cualquier acción con sesión pasa por `useAccionConSesion()`.
 - Los alérgenos del perfil se pintan bloqueados con `aria-disabled`, nunca con `disabled`.
 - El ciclo del bento del feed ocupa múltiplos de 3 celdas. Si lo cambias, comprueba que no quedan huecos.
-- shadcn aquí va sobre React 18 y Next 14: los ejemplos de la web oficial asumen React 19.
+- shadcn aquí va sobre React 19 y Next 15.5.
 - Las variables CSS se usan como `bg-(--warm-bg)`, sintaxis de Tailwind 4.
 - Sin comentarios en el código.
 

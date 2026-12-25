@@ -54,10 +54,10 @@ bash scripts/dev.sh          # FE :3000, BE :4000
 
 Cuando F6 llegue a `main` y Render y Vercel hayan desplegado.
 
-- [ ] `GOOGLE_CLIENT_ID` está en Render con el mismo valor que en Vercel. *(Puesta el 4 de
+- [x] `GOOGLE_CLIENT_ID` está en Render con el mismo valor que en Vercel. *(Puesta el 4 de
       septiembre de 2026; queda confirmar que el login funciona con ella.)*
 - [ ] Entrar con Google desde la URL de producción, con una cuenta que no hayas usado en local.
-- [ ] El `redirect_uri` de producción está autorizado en la consola de Google Cloud. Si no, el
+- [x] El `redirect_uri` de producción está autorizado en la consola de Google Cloud. Si no, el
       error sale antes de llegar a Cookr.
 
 Render duerme el plan gratuito: la primera petición puede tardar medio minuto. Eso no es un fallo

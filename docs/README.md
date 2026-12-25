@@ -66,7 +66,7 @@ Fuera de aquí, y por encima de todo esto: **`../CLAUDE.md`**, el contrato del r
 | `revision-ui-2026-09.md` | Revisión de interfaz del 18 de septiembre, móvil y escritorio. Doce puntos (UI-001 a UI-012) con fichero, línea y coste, más el resultado de axe-core sobre ocho rutas |
 | `pwa.md` | Qué hace falta para que Cookr se instale como aplicación en PC, móvil y tablet: manifiesto, iconos, service worker y modo sin conexión |
 | `eventos.md` | Diseño de los eventos semanales y mensuales de verdad, para sustituir el booleano `esEvento` y la tarjeta destacada inventada |
-| `por-probar.md` | Lo que salió de la sesión del 4 de octubre: qué se hizo en cada bloque, cómo probarlo paso a paso, lo que no se pudo comprobar y los textos de commit y de PR. Se reescribe en cada sesión que deje trabajo sin commitear |
+| `por-probar.md` | Lo que salió de la última sesión: qué se comprobó, qué tienes que mirar tú y los textos de commit y de PR. Se reescribe cada vez. Si hay sesiones en paralelo, cada una usa su `por-probar-<bloque>.md` |
 | `prompt-2026-10.md` | El prompt de arranque de la sesión del 4 de octubre: `callbackUrl`, test de seguir, F9.2, medición de F9.1, F10.3 y F10.4. Guardado tal cual se pegó; no se actualiza |
 
 Todos se actualizan menos los prompts ya lanzados. El resto de la carpeta `docs/`, en general, no.
