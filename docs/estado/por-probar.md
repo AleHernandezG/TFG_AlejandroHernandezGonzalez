@@ -5,12 +5,18 @@ la sesión anterior está en git: `git show 87424c0:docs/estado/por-probar.md`.
 
 ## Lo que tienes que mirar tú
 
-1. **En producción, con tu cuenta:** publicar una receta con foto, cambiar el avatar y pedirle algo al chat.
-   Es lo único de SEG-1 que no se ha probado allí.
-2. **En Render:** `NODE_VERSION=22` y las dos variables de Upstash.
+1. **En los logs de Render**, tras preguntar algo al chat: `[Gemini guard] llamada N/1000 de hoy (redis)`. Si
+   pone `(memoria)`, las variables de Upstash no llegan. `NODE_VERSION` y Upstash ya están puestas.
+
+La contraseña de las cuentas `@cookr.dev` está cambiada. Probada la antigua en cinco de ellas: 401 en todas.
+
+Publicar una receta con foto, cambiar el avatar y el chat, probados en producción con la cuenta de María García.
+La receta está borrada y el avatar, restaurado.
 
 ## Visto y no tocado
 
+- En `/perfil`, elegir la foto antes de que cargue la sesión pide la firma sin token y da 401. Hay que ser muy
+  rápido; se arregla desactivando el botón hasta que haya sesión.
 - `qs` y `minimatch` en el backend y `brace-expansion` en el frontend tienen avisos que se van con
   `npm audit fix`, sin salto mayor.
 - `next lint` está obsoleto y desaparece en Next 16. Hay que pasar a la CLI de ESLint antes de subir.
