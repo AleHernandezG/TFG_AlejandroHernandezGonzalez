@@ -30,7 +30,7 @@ for (const pantalla of PANTALLAS) {
     const rechazadas = vigilarRespuestas401(page)
 
     await abrirSinSesion(page, id, titulo)
-    await expect(page.getByText('Pelar las patatas', { exact: false })).toBeVisible()
+    await expect(page.getByRole('main').getByText('Pelar las patatas', { exact: false })).toBeVisible()
 
     await page.getByRole('button', { name: 'Me gusta' }).click()
     await expect(page).toHaveURL(vuelta)

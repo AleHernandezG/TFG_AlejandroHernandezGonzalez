@@ -19,7 +19,7 @@ test('el modo cocina recorre los pasos y escala los ingredientes', async ({ page
   const id = await crearRecetaPublicada(`Modo cocina ${Date.now()}`, { pasos: PASOS })
   await page.goto(`/recetas/${id}`)
 
-  await expect(page.getByText('300 g')).toBeVisible()
+  await expect(page.getByRole('main').getByText('300 g')).toBeVisible()
   await page.getByRole('button', { name: 'Reducir porciones' }).click()
   await expect(page.getByText('150 g')).toBeVisible()
 

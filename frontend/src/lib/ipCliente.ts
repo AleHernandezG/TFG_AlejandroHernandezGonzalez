@@ -1,12 +1,12 @@
 import { headers } from "next/headers";
 
-export function cabecerasIpCliente(): Record<string, string> {
+export async function cabecerasIpCliente(): Promise<Record<string, string>> {
   const token = process.env.CLIENT_IP_TOKEN;
   if (!token) return {};
 
   let ip: string | undefined;
   try {
-    const entrantes = headers();
+    const entrantes = await headers();
     ip = entrantes.get("x-real-ip") ?? entrantes.get("x-forwarded-for")?.split(",")[0];
   } catch {
     return {};

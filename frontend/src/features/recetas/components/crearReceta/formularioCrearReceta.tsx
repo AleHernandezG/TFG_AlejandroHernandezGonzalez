@@ -55,7 +55,7 @@ export function FormularioCrearReceta() {
   const [subiendoFoto, setSubiendoFoto] = useState(false)
   const [errorFoto, setErrorFoto] = useState<string | null>(null)
   const [borradorRecuperado, setBorradorRecuperado] = useState(false)
-  const temporizadorGuardado = useRef<ReturnType<typeof setTimeout>>()
+  const temporizadorGuardado = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const methods = useForm<DatosCrearReceta>({
     resolver: zodResolver(esquemaCrearReceta),

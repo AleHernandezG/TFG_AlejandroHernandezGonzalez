@@ -9,7 +9,7 @@ export function useAutocompletadoIngredientes(query: string) {
   const [sugerencias, setSugerencias] = useState<DatoIngrediente[]>([])
   const [cargando, setCargando] = useState(false)
   const [esFallback, setEsFallback] = useState(false)
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const buscarEnCustom = useIngredientesCustomStore((s) => s.buscarEnCustom)
 
   useEffect(() => {
