@@ -6,6 +6,23 @@ semanas no reconstruya el razonamiento desde el `git log`.
 
 ---
 
+## 2026-12-25 · SEG-1: Next 15.5 y React 19
+
+**Qué se hizo.** El frontend pasa de Next 14.2.35 a 15.5.31 y de React 18 a 19.3.1. Siete páginas esperan
+`params` o `searchParams`, y `cabecerasIpCliente()` es asíncrona en el login y en el de Google. Visto llegar
+`x-client-ip` al backend en un login local. El aviso de los refs ha desaparecido. El único `fetch` de `src`
+es el POST de Google, que va detrás de `headers()`: no dependía de la caché.
+
+**Qué decisión costó.** Next 15.5 fija dentro un `postcss` con avisos, y por eso `npm audit` seguía listando
+`next`. Se fuerza la 8.5 del proyecto con un `overrides`, en vez de saltar a la 16. La otra fue un E2E que
+empezó a fallar a ratos: React 19 deja unos 185 ms una copia oculta del contenido mientras llega la página.
+Medido en 24 cargas, siempre acaba en una sola copia, así que se acotó el selector del test a `main`.
+
+**Qué queda a medias.** El login con Google de verdad, que solo se puede probar con una cuenta. En
+`por-probar.md` hay cuatro cosas vistas y no tocadas.
+
+---
+
 ## 2026-12-25 · F11, modo cocina y auditoría de la web
 
 **Qué se hizo.** El método de trabajo de DietMetric y Pavirema adaptado a Cookr: siete hooks con 43

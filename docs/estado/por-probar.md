@@ -1,72 +1,45 @@
-# Por probar · sesión del 25 de diciembre de 2026
+# Por probar · Next 15 y React 19 · 25 de diciembre de 2026
 
-Rama `chore/metodo-y-mejoras-web`, sin commitear. Lo de la sesión anterior, con sus pasos y sus textos, está
-en git: `git show e3c7eae:docs/estado/por-probar.md`.
+Rama `chore/next-15`, sin commitear. Lo de la sesión anterior está en git:
+`git show 5217963:docs/estado/por-probar.md`.
 
 ## Comprobado en local
 
 | Qué | Resultado |
 |---|---|
-| Tests del backend, con las dependencias parcheadas | 366 de 366 |
-| Tests del Worker | 10 de 10 |
-| E2E contra un build de producción, sin reintentos | 10 de 10 |
-| Lint y tipos | Limpios. Tres avisos de `<img>` que ya estaban |
-| Hooks | 43 de 43 |
-| gitleaks sobre 162 commits | Sin hallazgos |
-| Pantallas a 390, 768 y 1440 | Feed a 768 y 1440; receta, modo cocina y Discover a 390 |
+| `npm ci` | Sin conflictos de peer dependencies |
+| `npm audit` | `next` ya no sale. Queda `brace-expansion`, ver abajo |
+| Lint, tipos y build | Limpios. Los tres avisos de `<img>` ya estaban |
+| E2E contra un build de producción, sin reintentos | 10 de 10. Los de receta y modo cocina, repetidos cuatro veces: 20 de 20 |
+| `x-client-ip` en un login con correo | Llega al backend, con el token correcto |
+| Drawer, sheet, diálogo y modo cocina a 390 y 1440, con `next dev` | Abren y cierran. Ni un aviso de refs ni un error en consola |
+| El `fetch` de `lib/auth.ts` | Es un POST detrás de `headers()`, no dependía de la caché. Visto en el código |
 
 ## Lo que tienes que mirar tú
 
-Con un móvil de verdad:
+1. **Entrar con Google**, donde esté autorizado el dominio. Comparte `cabecerasIpCliente()` con el login de
+   correo, pero ese camino no se ha ejecutado.
+2. Un paseo por la web en producción: feed, receta, crear receta con foto y chat.
+3. Volver a una pantalla ya visitada. Next 15 deja de reutilizar las páginas al navegar por enlaces, así que
+   puede notarse alguna carga más.
 
-1. Abre una receta, cambia las porciones y pulsa «Cocinar». Los ingredientes del modo cocina tienen que
-   llevar las cantidades nuevas.
-2. Deja el móvil quieto más tiempo del que tarda en apagarse solo. La pantalla debe seguir encendida.
-3. Cambia de aplicación, vuelve y repite el paso 2.
-4. Pulsa «Leer en voz alta». Lee el paso y avanza solo. Al cerrar, se calla.
+## Visto y no tocado
 
-En el ordenador:
+- `brace-expansion` tiene avisos de gravedad alta. Se arregla con `npm audit fix`, sin salto mayor.
+- `next lint` está obsoleto y desaparece en Next 16. Hay que pasar a la CLI de ESLint antes de subir.
+- Avisos de `next/image` en desarrollo: falta `priority` en `crearRecetaImagen.webp`, su `sizes` no cuadra
+  en la receta, y `sulfitos.webp` cambia un lado sin el otro.
+- `.claude/skills/cookr-interfaz/SKILL.md` dice que shadcn va sobre React 18 y Next 14. Ya no.
 
-1. En el feed pon dos filtros, cierra el panel y quítalos desde los chips.
-2. Con alérgenos en el perfil, tiene que salir «Ocultamos las recetas con...».
-3. Abre Colección y Despensa con la ventana a 768 px.
+## Commit y PR
 
-## Sin comprobar
-
-- El modo cocina en un móvil real: pantalla encendida y voz.
-- El job `seguridad` en GitHub. Sus órdenes van bien en Windows; en Linux corren por primera vez con el PR.
-- Colección y Despensa en tablet, vistas solo en código.
-- Los agentes revisores, que están escritos y no se han lanzado.
-- Producción.
-
-## Commits y PR
-
-Primero el PR de la rama anterior, que ya está subida. Su descripción está en el `por-probar.md` de `e3c7eae`.
+`docs/pr.md` y `promt.md` se quedan fuera.
 
 ```bash
-gh pr create --base develop --head feat/barreras-contrato-callback --title "Return to callbackUrl after login, barrier tests, API contract and decision records" --web
-```
-
-Después, los commits de esta. `docs/pr.md` y `promt.md` se quedan fuera.
-
-```bash
-git add frontend/src frontend/e2e
-git commit -m "Add cooking mode, visible filters, empty states and tablet grids"
-
-git add frontend/package.json frontend/package-lock.json backend/package-lock.json
-git commit -m "Patch vulnerable dependencies and drop unused next-pwa"
-
-git add .claude/settings.json .claude/agents .claude/hooks .claude/skills scripts/test-hooks.mjs .gitignore
-git commit -m "Add Claude Code hooks, review agents and skills"
-
-git add .github
-git commit -m "Scan secrets in CI and enable Dependabot"
-
-git add CLAUDE.md docs ":!docs/pr.md"
-git commit -m "Document design system, tooling and December web audit"
-
-git push -u origin chore/metodo-y-mejoras-web
-gh pr create --base develop --title "Add cooking mode, visible filters and Claude Code tooling" --web
+git add frontend CLAUDE.md README.md docs ":!docs/pr.md"
+git commit -m "Upgrade frontend to Next 15.5 and React 19"
+git push -u origin chore/next-15
+gh pr create --base develop --title "Upgrade frontend to Next 15.5 and React 19" --web
 ```
 
 Descripción:
@@ -74,23 +47,23 @@ Descripción:
 ```
 ## What
 
-- Full-screen cooking mode: one step at a time, scaled ingredients,
-  optional voice and screen kept awake. Replaces the hands-free button.
-- Active filters shown as removable chips, plus a notice about the
-  allergens hidden by the profile.
-- Empty and error states with a way out. Tablet grids from 768 px.
-- Compatible dependency patches; next-pwa removed, it was never used.
-- Claude Code hooks, review agents and skills. New CI job: gitleaks,
-  hook tests and an informative npm audit. It does not block deploys.
+- Next 14.2.35 to 15.5.31 and React 18 to 19. Closes the critical
+  advisories that Next 14 will not get patches for.
+- Async params and searchParams in seven pages.
+- cabecerasIpCliente() is async and awaited in both logins, so rate
+  limits keep counting by the real client IP.
+- Override for the postcss version pinned inside Next 15.5.
+- Two E2E selectors scoped to main: React 19 keeps a hidden copy of
+  streamed content for a moment.
 
 ## Testing
 
-- Backend 366/366, Worker 10/10, E2E 10/10 on a production build
-- Hooks 43/43, lint and types clean
+- E2E 10/10 on a production build with no retries
+- Lint, types and build clean
+- x-client-ip seen reaching the backend on a local login
+- Drawer, sheet and dialogs at 390 and 1440: no ref warnings
 
 ## Pending
 
-- Next 14, Mongoose 8 and Zod 3 have advisories that need a major
-  upgrade. See docs/estado/auditoria-2026-12.md
-- Screen wake lock and voice not tested on a real phone
+- Google login has to be checked with a real account
 ```

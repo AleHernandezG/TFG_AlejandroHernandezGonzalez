@@ -46,7 +46,7 @@ export const opcionesAuth: NextAuthOptions = {
               correo: credentials.correo,
               contrasena: credentials.contrasena,
             },
-            cabecerasIpCliente(),
+            await cabecerasIpCliente(),
           );
 
           const fotoUrl = usuario.foto && !usuario.foto.startsWith("data:") ? usuario.foto : null;
@@ -107,7 +107,7 @@ export const opcionesAuth: NextAuthOptions = {
         try {
           const res = await fetch(`${API_URL}/auth/google`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...cabecerasIpCliente() },
+            headers: { "Content-Type": "application/json", ...(await cabecerasIpCliente()) },
             body: JSON.stringify({ idToken: account.id_token }),
           });
 
