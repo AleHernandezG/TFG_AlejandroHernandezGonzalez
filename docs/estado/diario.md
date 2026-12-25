@@ -6,6 +6,23 @@ semanas no reconstruya el razonamiento desde el `git log`.
 
 ---
 
+## 2026-12-25 · SEG-2: Mongoose 9
+
+**Qué se hizo.** El backend pasa de Mongoose 8.24.15 a 9.13.6, con el driver 7.9.1, y `npm audit --omit=dev` ya
+no lista `mongodb` ni `mongoose`. Los tres updates con pipeline (me gusta, guardar y seguir) llevan
+`updatePipeline: true` y siguen siendo atómicos. `{ new: true }` es ahora `{ returnDocument: "after" }`. `engines`
+pide Node 20.19. Revisados los scripts leyéndolos, sin ejecutar ninguno: no usan nada de lo que se ha retirado.
+
+**Qué decisión costó.** Con el driver 7.9 se colgaban todos los tests. Carga `os` con un `import()` dinámico, que
+Jest no admite sin `--experimental-vm-modules`, y Mongo rechaza la conexión porque llega sin metadatos. Se arregla
+en `tests/setup.ts` pasándole `os` con `runtimeAdapters`, una opción del driver pensada para eso, aunque la marca
+como experimental. Fuera de Jest no hace falta, así que `lib/db.ts` no la lleva.
+
+**Qué queda a medias.** Confirmar en Atlas que el servidor es 4.4 o posterior antes de desplegar. Lo que hay que
+probar en producción está en `por-probar-seg-2.md`.
+
+---
+
 ## 2026-12-25 · SEG-1 en producción y prompts de lo siguiente
 
 **Qué se hizo.** PR #60 y #61 fusionados, con el CI de `develop` y de `main` en verde. La web, revisada en

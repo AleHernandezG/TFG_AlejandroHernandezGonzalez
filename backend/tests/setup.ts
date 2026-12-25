@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import os from "os";
 import mongoose from "mongoose";
 import { reiniciarLimitesAuth } from "../src/middlewares/rateLimitAuth";
 import { reiniciarAlmacenIA } from "../src/lib/almacenIA";
@@ -11,7 +12,10 @@ beforeAll(async () => {
   if (!uri) {
     throw new Error("Falta MONGO_URI_TESTS: tests/globalSetup.ts no ha arrancado el Mongo de pruebas");
   }
-  await mongoose.connect(uri, { dbName: `test-${randomUUID()}` });
+  await mongoose.connect(uri, {
+    dbName: `test-${randomUUID()}`,
+    runtimeAdapters: { os },
+  });
 });
 
 afterEach(async () => {

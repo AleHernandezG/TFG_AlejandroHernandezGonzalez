@@ -314,7 +314,7 @@ export const recetaRepository = {
       : [undefined, undefined];
 
     const base = docAPostFeed(
-      doc as Record<string, unknown>,
+      doc as unknown as Record<string, unknown>,
       usuarioId,
       guardadasSet,
       seguidosSet,
@@ -336,7 +336,7 @@ export const recetaRepository = {
       .exec();
 
     const similares = similaresDocs.map((s) =>
-      docAPostFeed(s as Record<string, unknown>, usuarioId, guardadasSet, seguidosSet),
+      docAPostFeed(s as unknown as Record<string, unknown>, usuarioId, guardadasSet, seguidosSet),
     );
 
     return {
@@ -393,7 +393,7 @@ export const recetaRepository = {
       .exec();
 
     return docs.map((doc) =>
-      docAPostFeed(doc as Record<string, unknown>, usuarioId, guardadasSet, seguidosSet),
+      docAPostFeed(doc as unknown as Record<string, unknown>, usuarioId, guardadasSet, seguidosSet),
     );
   },
 
@@ -410,7 +410,7 @@ export const recetaRepository = {
     const actualizada = await Receta.findByIdAndUpdate(
       recetaId,
       [{ $set: { likes: alternarEnArray("likes", uid) } }],
-      { new: true, projection: { likes: 1 } },
+      { returnDocument: "after", updatePipeline: true, projection: { likes: 1 } },
     )
       .lean()
       .exec();
@@ -442,7 +442,7 @@ export const recetaRepository = {
     const contado = await Receta.findByIdAndUpdate(
       recetaId,
       { $inc: { numComentarios: 1 } },
-      { new: true, projection: { _id: 1 } },
+      { returnDocument: "after", projection: { _id: 1 } },
     )
       .lean()
       .exec();
@@ -486,7 +486,7 @@ export const recetaRepository = {
     const actualizado = await Usuario.findByIdAndUpdate(
       usuarioId,
       [{ $set: { recetasGuardadas: alternarEnArray("recetasGuardadas", rid) } }],
-      { new: true, projection: { recetasGuardadas: 1 } },
+      { returnDocument: "after", updatePipeline: true, projection: { recetasGuardadas: 1 } },
     )
       .lean()
       .exec();
