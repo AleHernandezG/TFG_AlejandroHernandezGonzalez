@@ -85,7 +85,7 @@ Atlas: borran las recetas y los comentarios y vuelven a crear cuentas con la con
 | F12 | Producto: planificador, lista de la compra, modo cocina, importar recetas... | ~12 días las dos primeras tandas |
 | PWA | Instalar Cookr como app (`pwa.md`) | diseñado, sin hacer |
 | Eventos | Eventos semanales de verdad (`eventos.md`) | diseñado, sin hacer |
-| SEG-2 | Mongoose 9 (`auditoria-2026-12.md`). **Va antes que lo demás** | 1 día |
+| SEG-2 | Mongoose 9. Hecho en `chore/mongoose-9`; falta fusionar y las pruebas de `por-probar-seg-2.md` | una tarde |
 | SEG-3 | Zod 4 en el backend, detrás de SEG-2 | 1 día |
 | Limpieza | Ficheros obsoletos o mal colocados (`prompts/limpieza-repo.md`) | medio día |
 | UI | UI-011 (barra lateral en tablet), UI-015, UI-017, UI-018 (testimonios inventados) y UI-019 | |

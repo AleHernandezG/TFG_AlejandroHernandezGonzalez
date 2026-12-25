@@ -42,10 +42,10 @@ export const usuarioRepository = {
     !!(await Usuario.exists({ correo })),
 
   actualizarVerificacion: (id: string): Promise<IUsuarioDoc | null> =>
-    Usuario.findByIdAndUpdate(id, { cuentaVerificada: true }, { new: true }),
+    Usuario.findByIdAndUpdate(id, { cuentaVerificada: true }, { returnDocument: "after" }),
 
   actualizarContrasena: (id: string, contrasenaHash: string): Promise<IUsuarioDoc | null> =>
-    Usuario.findByIdAndUpdate(id, { contrasena: contrasenaHash }, { new: true }),
+    Usuario.findByIdAndUpdate(id, { contrasena: contrasenaHash }, { returnDocument: "after" }),
 
   vincularGoogle: (
     id: string,
@@ -57,14 +57,14 @@ export const usuarioRepository = {
         googleId: datos.googleId,
         ...(datos.foto ? { foto: datos.foto } : {}),
       },
-      { new: true },
+      { returnDocument: "after" },
     ),
 
   completarPerfil: (id: string, datos: DatosCompletarPerfil): Promise<IUsuarioDoc | null> =>
     Usuario.findByIdAndUpdate(
       id,
       { alergias: datos.alergias, preferencias: datos.preferencias, perfilCompleto: true },
-      { new: true },
+      { returnDocument: "after" },
     ),
 
   buscarPerfilPorId: (id: string): Promise<IUsuarioDoc | null> =>
@@ -83,14 +83,14 @@ export const usuarioRepository = {
     Usuario.findByIdAndUpdate(
       id,
       { alergias: datos.alergias, preferencias: datos.preferencias },
-      { new: true },
+      { returnDocument: "after" },
     ).select("nombre correo foto alergias preferencias proveedor"),
 
   buscarPorIdConContrasena: (id: string): Promise<IUsuarioDoc | null> =>
     Usuario.findById(id).select("+contrasena"),
 
   actualizarFoto: (id: string, foto: string): Promise<IUsuarioDoc | null> =>
-    Usuario.findByIdAndUpdate(id, { foto }, { new: true }).select("foto"),
+    Usuario.findByIdAndUpdate(id, { foto }, { returnDocument: "after" }).select("foto"),
 
   async findDestacados(
     limite: number,
@@ -155,7 +155,7 @@ export const usuarioRepository = {
           },
         },
       ],
-      { new: true, projection: { seguidos: 1 } },
+      { returnDocument: "after", updatePipeline: true, projection: { seguidos: 1 } },
     )
       .lean()
       .exec();

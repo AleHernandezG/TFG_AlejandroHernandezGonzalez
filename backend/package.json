@@ -4,7 +4,7 @@
   "description": "API REST — Cookr TFG",
   "main": "dist/server.js",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
@@ -43,7 +43,7 @@
     "google-auth-library": "^11.0.2",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.4.0",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
     "zod": "^3.23.8"
   },

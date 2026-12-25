@@ -20,7 +20,7 @@ export const despensaRepository = {
     const usuario = await Usuario.findByIdAndUpdate(
       usuarioId,
       { $push: { despensa: { $each: items } } },
-      { new: true },
+      { returnDocument: "after" },
     ).select("despensa");
     if (!usuario) notFound();
     return usuario.despensa ?? [];
@@ -41,9 +41,9 @@ export const despensaRepository = {
     }
 
     const usuario = await Usuario.findOneAndUpdate(
-      { _id: usuarioId, "despensa._id": new Types.ObjectId(itemId) },
+      { _id: usuarioId, "despensa._id": itemId },
       { $set: update },
-      { new: true },
+      { returnDocument: "after" },
     ).select("despensa");
 
     if (!usuario) notFound();
@@ -54,7 +54,7 @@ export const despensaRepository = {
     const usuario = await Usuario.findByIdAndUpdate(
       usuarioId,
       { $set: { despensa: [] } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!usuario) notFound();
   },
@@ -67,7 +67,7 @@ export const despensaRepository = {
     const usuario = await Usuario.findByIdAndUpdate(
       usuarioId,
       { $pull: { despensa: { _id: new Types.ObjectId(itemId) } } },
-      { new: true },
+      { returnDocument: "after" },
     ).select("despensa");
 
     if (!usuario) notFound();

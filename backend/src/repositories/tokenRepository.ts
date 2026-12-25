@@ -17,7 +17,7 @@ export const tokenRepository = {
     Token.findOne({ token, usado: false }),
 
   invalidar: (id: string): Promise<ITokenDoc | null> =>
-    Token.findByIdAndUpdate(id, { usado: true }, { new: true }),
+    Token.findByIdAndUpdate(id, { usado: true }, { returnDocument: "after" }),
 
   invalidarPorUsuarioYTipo: (userId: string, tipo: "verificacion" | "recuperacion"): Promise<unknown> =>
     Token.updateMany({ userId, tipo, usado: false }, { usado: true }),

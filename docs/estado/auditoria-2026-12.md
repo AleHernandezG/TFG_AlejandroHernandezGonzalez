@@ -10,13 +10,13 @@ Lo más urgente de todo el plan. `npm audit fix` ya se pasó y lo que queda pide
 | Id | Paquete | Gravedad | Aviso | Arreglo | Estado |
 |---|---|---|---|---|---|
 | SEG-1 | `next` 14.2.35 | crítica | Ejecución de código sin autenticar en la optimización de imágenes: [GHSA-2xp9-vwfh-vxw4](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4) y [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) | Next 15.5.28 o posterior. La 14 no tiene parche | hecho con la 15.5.31, en producción (#60 y #61) |
-| SEG-2 | `mongodb`, vía `mongoose` 8 | crítica | [GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) y [GHSA-77w5-j825-v4qm](https://github.com/advisories/GHSA-77w5-j825-v4qm) | Mongoose 9, que trae el driver 7.9. El arreglo está en la 7.8.0 | abierto, prompt en `prompts/seg-2-mongoose-9.md` |
+| SEG-2 | `mongodb`, vía `mongoose` 8 | crítica | [GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) y [GHSA-77w5-j825-v4qm](https://github.com/advisories/GHSA-77w5-j825-v4qm) | Mongoose 9, que trae el driver 7.9. El arreglo está en la 7.8.0 | hecho con la 9.13.6 y el driver 7.9.1, en `chore/mongoose-9`, sin fusionar |
 | SEG-3 | `zod` 3 en el backend | alta | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | Zod 4.6.6 o posterior. El frontend ya la usa | abierto, prompt en `prompts/seg-3-zod-4.md` |
 
-Las dos que quedan rompen cosas si solo se sube el número:
+Las dos rompían cosas si solo se subía el número:
 
 - **SEG-2.** Mongoose 9 rechaza por defecto los updates con pipeline, y son los tres que hacen atómicos me
-  gusta, guardar y seguir.
+  gusta, guardar y seguir. Resuelto con `updatePipeline: true` en cada uno.
 - **SEG-3.** Zod 4 rellena los `.default()` dentro de `.partial()`. Comprobado: editar solo el título de una
   receta mandaría `alergenos: []` y `dietas: []`, y se perderían los alérgenos puestos a mano que el detector
   no saca de los ingredientes.
