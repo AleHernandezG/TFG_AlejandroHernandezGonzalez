@@ -1,31 +1,35 @@
 # Qué falta en Cookr
 
-Foto a 25 de diciembre de 2026. Sacada del plan, las auditorías, el diario y el código. Los logs de GitHub
-Actions del final siguen siendo los del 30 de septiembre. Si
-algo de aquí choca con `plan-2026-09.md`, manda el plan.
+Foto a 25 de diciembre de 2026. Sacada del plan, las auditorías, el diario, el código y los logs de
+GitHub Actions. Si algo de aquí choca con `plan-2026-09.md`, manda el plan.
 
 ---
 
 ## Dónde estás ahora mismo
 
-Estás en `chore/next-15`, **sin commitear**. Lleva SEG-1: el frontend pasa a Next 15.5 y React 19. No toca
-el backend.
+SEG-1 está en producción: Next 15.5 y React 19, PR #60 y #61 (`117a383`). CI de `main` en verde, web
+revisada a 390 y 1440 y login con Google probado con una cuenta real.
 
-Los PR #54, #55 y #56 están fusionados y desplegados en producción (`ae26849`).
+Lo siguiente es SEG-2 (Mongoose 9) y, cuando esté fusionado, SEG-3 (Zod 4). A la vez que cualquiera de los
+dos puede ir la limpieza del repo. Los prompts están en `docs/estado/prompts/`.
 
-366 tests del backend en 26 ficheros, 10 del Worker, 10 E2E y 43 de los hooks. En esta rama se han pasado
-los E2E, el lint, los tipos y el build del frontend; el resto no se ha vuelto a lanzar.
+**Puede haber varias sesiones abiertas.** Cada una va en su worktree y su rama, escribe en su propio
+`por-probar-<bloque>.md` y en este fichero toca solo lo suyo. Si falta un fichero, puede haberlo movido la
+limpieza: míralo en git antes de recrearlo.
 
-Cómo probar lo de esta rama, y los textos de commit y de PR, en `docs/estado/por-probar.md`.
+366 tests del backend en 26 ficheros, 10 del Worker, 10 E2E y 43 de los hooks.
 
 ---
 
 ## Lo siguiente, en este orden
 
-1. **PR de `chore/next-15`** contra `develop`, siguiendo `por-probar.md`. Luego **`develop` → `main`**.
-2. **SEG-2 (Mongoose 9) y SEG-3 (Zod 4)**, en `auditoria-2026-12.md`.
+1. **SEG-2 (Mongoose 9)**, con `prompts/seg-2-mongoose-9.md`. En paralelo, si quieres, **la limpieza del
+   repo**, con `prompts/limpieza-repo.md`.
+2. **SEG-3 (Zod 4)**, con `prompts/seg-3-zod-4.md`, cuando SEG-2 esté en `develop`. Los PR #57, #58 y #59
+   de Dependabot van detrás, con `prompts/dependabot-2026-12.md`.
 3. **Fijar la versión de Node en Render.** Render usa Node 26 y el CI Node 22, así que se prueba con una
-   versión y se despliega con otra. Hay que poner `NODE_VERSION` en las variables de Render.
+   versión y se despliega con otra. Hay que poner `NODE_VERSION=22` en las variables de Render.
+   Mejor antes de desplegar SEG-2, que pide Node 20.19 o superior.
 4. **Poner Upstash en Render** (`UPSTASH_REDIS_URL` con la URL REST `https://` y `UPSTASH_REDIS_TOKEN`).
    Sin eso, el tope diario de Gemini y la caché de IA se borran en cada redeploy. Es lo único que falta
    para cerrar F7. Después, las comprobaciones del apartado 6 de `pruebas-manuales.md`.
@@ -59,7 +63,7 @@ Cómo probar lo de esta rama, y los textos de commit y de PR, en `docs/estado/po
 | B7, B8 | Límite de login por IP real y restos menores |
 | UI | UI-001 a UI-010, UI-012 a UI-014 y UI-016. UI-011, las rejillas |
 | F11 | Hooks, agentes y skills (`referencia/herramientas.md`) |
-| SEG-1 | Next 15.5 y React 19 en el frontend (en `chore/next-15`, sin commitear) |
+| SEG-1 | Next 15.5 y React 19 en el frontend (en `main`, #61) |
 | Alergias en Atlas | `normalizar:alergias` comprobado: 0 cambios de 13 perfiles |
 
 ### A medias
@@ -71,7 +75,7 @@ Cómo probar lo de esta rama, y los textos de commit y de PR, en `docs/estado/po
 | F9.1 · Tests del dominio | Medido el 4/10: 72,01 % de sentencias y ningún controlador por debajo del 40 % (el más bajo, `subidasController`, 42,85 %). Las cifras del criterio se cumplen, pero la despensa (`despensaRepository`, 20 %) y el chat (`chatService`, 46,91 %) siguen casi sin tests. Falta decidir si se cierra con las cifras o con las cuatro reglas cubiertas; el desglose está en el plan |
 | Registro y `callbackUrl` | El destino sobrevive al login, pero no al registro con correo: el enlace «Regístrate gratis» del login no lo arrastra y el correo de verificación tampoco. Quien se registra desde una receta acaba en `/home` |
 | E2E del registro en local | `flujoPrincipal.spec.ts` agota sus 5 s por paso mientras `next dev` compila en frío. No se ha tocado; pasa con el servidor caliente, y en el CI va con `next build` y reintentos |
-| Pruebas manuales | 44 casillas sin marcar en `pruebas-manuales.md`, entre ellas Google real en producción y el correo a Outlook |
+| Pruebas manuales | 42 casillas sin marcar en `pruebas-manuales.md`, entre ellas el correo a Outlook |
 | `REVISION_DESPLIEGUE.md` | El checklist sigue sin marcar, salvo la parte del proxy |
 
 ### Sin empezar
@@ -84,7 +88,9 @@ Cómo probar lo de esta rama, y los textos de commit y de PR, en `docs/estado/po
 | F12 | Producto: planificador, lista de la compra, modo cocina, importar recetas... | ~12 días las dos primeras tandas |
 | PWA | Instalar Cookr como app (`pwa.md`) | diseñado, sin hacer |
 | Eventos | Eventos semanales de verdad (`eventos.md`) | diseñado, sin hacer |
-| SEG-2 y SEG-3 | Mongoose 9 y Zod 4 (`auditoria-2026-12.md`). **Van antes que lo demás** | 1 a 2 días |
+| SEG-2 | Mongoose 9 (`auditoria-2026-12.md`). **Va antes que lo demás** | 1 día |
+| SEG-3 | Zod 4 en el backend, detrás de SEG-2 | 1 día |
+| Limpieza | Ficheros obsoletos o mal colocados (`prompts/limpieza-repo.md`) | medio día |
 | UI | UI-011 (barra lateral en tablet), UI-015, UI-017, UI-018 (testimonios inventados) y UI-019 | |
 
 Restos pequeños que siguen ahí: las fotos huérfanas de Cloudinary de antes de REV-005, que hay que
@@ -99,31 +105,15 @@ Mailjet no sale el correo de verificación, y la cuenta hay que verificarla a ma
 
 ## Qué dicen los logs de GitHub
 
-**Sin actualizar desde el 30 de septiembre.** Lo de abajo es lo que había entonces; las ejecuciones de
-los merges del #52 y del #53 no se han mirado.
+Mirados el 25 de diciembre. El run de `main` con SEG-1 (`51831213608`) y el de `develop` (`51791705288`) salieron
+**en verde**, con el deploy incluido en el de `main`.
 
-Las ejecuciones del PR #52 (30/09) estaban **todas en verde**:
-
-| Job | Resultado |
-|---|---|
-| Backend: typecheck y tests | ✅ |
-| Frontend: lint y typecheck | ✅ |
-| Tests del Worker (`ci-gemini-proxy`) | ✅, primera vez que corre |
-| E2E con Playwright | ✅ en unos 2 min |
-| Deploy a Vercel y Render | se salta, como toca en un PR |
-
-La última de `main` sigue siendo la del #50 (run `36599859639`, 29/09), también en verde. Con F8, el
-backend tiene que salir con 329 tests en 23 ficheros y el E2E con 5. Cuando entre la rama del 4 de
-octubre, con 366 tests en 26 ficheros y 8 E2E: los 2 de siempre, los 3 de `recetaPublica.spec.ts` y
-los 3 de `loginCallbackUrl.spec.ts`.
-
-La fuga de handles de Jest que salía antes **no aparece** en las últimas ejecuciones. Buena señal,
-aunque sigue sin explicación.
+`npm audit` es informativo: el job sale en verde aunque liste avisos. En el backend son 22, de los que 4
+llegan a producción. Se van con SEG-2, SEG-3 y un `npm audit fix` para `qs`.
 
 Avisos que no rompen nada pero conviene mirar algún día:
 
-- `actions/cache@v4` apunta a Node 20, que GitHub ya da por obsoleto y fuerza a Node 24. Subir a
-  la versión siguiente de la acción lo quita.
+- `actions/cache@v4` va sobre un Node que GitHub ya da por obsoleto. Lo sube el PR #57 de Dependabot.
 - `npm install` avisa de paquetes viejos que vienen de dependencias de otras: `glob@7`, `glob@10`,
   `inflight` y `rimraf@2/3`. Los `workbox-*` se fueron con `next-pwa`. No son tuyos directamente;
   se van al actualizar lo que los arrastra.
@@ -133,6 +123,5 @@ Avisos que no rompen nada pero conviene mirar algún día:
 
 ## Si solo tienes una tarde
 
-Sube `chore/next-15` hasta `main` y comprueba el login con Google en producción. Si sobra rato,
-`NODE_VERSION` y Upstash en Render: con lo segundo F7 queda cerrado del todo, y lo siguiente gordo ya es
-F14, que es lo que desbloquea el producto.
+`NODE_VERSION` y Upstash en Render: con lo segundo F7 queda cerrado del todo. Si sobra rato, SEG-2. Lo
+siguiente gordo después de SEG-3 es F14, que es lo que desbloquea el producto.

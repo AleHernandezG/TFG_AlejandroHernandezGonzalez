@@ -6,6 +6,24 @@ semanas no reconstruya el razonamiento desde el `git log`.
 
 ---
 
+## 2026-12-25 · SEG-1 en producción y prompts de lo siguiente
+
+**Qué se hizo.** PR #60 y #61 fusionados, con el CI de `develop` y de `main` en verde. La web, revisada en
+local con un build de producción y luego en producción, a 390 y 1440: portada, login, receta y modo cocina
+sin errores en la consola. El login con Google, probado con una cuenta real. Escritos los prompts de SEG-2,
+SEG-3, los PR de Dependabot y la limpieza del repo.
+
+**Qué decisión costó.** SEG-2 y SEG-3 van en PR separados y en orden, porque las dos tocan
+`backend/package.json` y cada una rompe algo distinto. La limpieza sí puede ir a la vez, porque no entra en
+`backend/`. Cada sesión se abre dentro de su propio worktree: los hooks protegen rutas relativas a la carpeta
+donde se abre Claude, y desde la principal no cubrirían la otra.
+
+**Qué queda a medias.** En producción no se ha probado publicar una receta con foto, subir el avatar ni el
+chat. En local, `agent-browser` decía que pulsaba y varios botones no reaccionaban; con Playwright
+funcionaron todos. No se ha mirado por qué.
+
+---
+
 ## 2026-12-25 · SEG-1: Next 15.5 y React 19
 
 **Qué se hizo.** El frontend pasa de Next 14.2.35 a 15.5.31 y de React 18 a 19.3.1. Siete páginas esperan

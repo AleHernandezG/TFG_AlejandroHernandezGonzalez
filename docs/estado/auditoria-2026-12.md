@@ -9,9 +9,20 @@ Lo más urgente de todo el plan. `npm audit fix` ya se pasó y lo que queda pide
 
 | Id | Paquete | Gravedad | Aviso | Arreglo | Estado |
 |---|---|---|---|---|---|
-| SEG-1 | `next` 14.2.35 | crítica | Ejecución de código sin autenticar en la optimización de imágenes: [GHSA-2xp9-vwfh-vxw4](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4) y [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) | Next 15.5.28 o posterior. La 14 no tiene parche | hecho en `chore/next-15` con la 15.5.31, sin desplegar |
-| SEG-2 | `mongodb`, vía `mongoose` 8 | crítica | [GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) y [GHSA-77w5-j825-v4qm](https://github.com/advisories/GHSA-77w5-j825-v4qm) | Mongoose 9 | abierto |
-| SEG-3 | `zod` 3 en el backend | alta | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | Zod 4. El frontend ya la usa | abierto |
+| SEG-1 | `next` 14.2.35 | crítica | Ejecución de código sin autenticar en la optimización de imágenes: [GHSA-2xp9-vwfh-vxw4](https://github.com/advisories/GHSA-2xp9-vwfh-vxw4) y [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) | Next 15.5.28 o posterior. La 14 no tiene parche | hecho con la 15.5.31, en producción (#60 y #61) |
+| SEG-2 | `mongodb`, vía `mongoose` 8 | crítica | [GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) y [GHSA-77w5-j825-v4qm](https://github.com/advisories/GHSA-77w5-j825-v4qm) | Mongoose 9, que trae el driver 7.9. El arreglo está en la 7.8.0 | abierto, prompt en `prompts/seg-2-mongoose-9.md` |
+| SEG-3 | `zod` 3 en el backend | alta | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | Zod 4.6.6 o posterior. El frontend ya la usa | abierto, prompt en `prompts/seg-3-zod-4.md` |
+
+Las dos que quedan rompen cosas si solo se sube el número:
+
+- **SEG-2.** Mongoose 9 rechaza por defecto los updates con pipeline, y son los tres que hacen atómicos me
+  gusta, guardar y seguir.
+- **SEG-3.** Zod 4 rellena los `.default()` dentro de `.partial()`. Comprobado: editar solo el título de una
+  receta mandaría `alergenos: []` y `dietas: []`, y se perderían los alérgenos puestos a mano que el detector
+  no saca de los ingredientes.
+
+El aviso crítico de `mongodb` solo afecta a conexiones `mongodb+srv://` y exige controlar el DNS. El alto,
+solo si se usa `timeoutMS`, que no aparece en `backend/src`.
 
 Cookr usa `next/image` en 23 ficheros y las imágenes de las recetas las suben los usuarios, así que SEG-1 no
 es teórico. En Vercel la optimización la hace su propia infraestructura y puede que el riesgo sea menor, pero
@@ -66,7 +77,7 @@ habituales de las webs de recetas.
 ## Orden recomendado
 
 1. ~~SEG-1~~, hecho.
-2. SEG-2 y SEG-3, juntas o seguidas. Los 366 tests del backend cubren buena parte.
+2. SEG-2 y luego SEG-3, seguidas y en PR separados. Los 366 tests del backend cubren buena parte.
 3. UI-018, que es una hora y es contenido falso.
 4. Temporizadores en el modo cocina, que cierra F12.5.
 5. F14 y, detrás, importar por URL y el planificador.
