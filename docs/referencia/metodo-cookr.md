@@ -8,6 +8,9 @@ pendiente** (`docs/estado/plan-2026-09.md`). Cualquier andamiaje que cueste más
 sobra, por bien pensado que esté. DietMetric es un proyecto largo con un dominio que exige
 exactitud numérica; Cookr no.
 
+> Aplicado el 25 de diciembre de 2026. Lo que quedó montado está en `herramientas.md`; esto es el análisis
+> previo, con las cifras de septiembre.
+
 ---
 
 ## De dónde partimos

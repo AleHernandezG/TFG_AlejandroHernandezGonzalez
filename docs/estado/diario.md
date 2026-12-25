@@ -6,6 +6,23 @@ semanas no reconstruya el razonamiento desde el `git log`.
 
 ---
 
+## 2026-12-25 · F11, modo cocina y auditoría de la web
+
+**Qué se hizo.** El método de trabajo de DietMetric y Pavirema adaptado a Cookr: siete hooks con 43
+pruebas, cuatro agentes revisores, cinco skills nuevas y una plantilla para los prompts de cada bloque. En
+la web, modo cocina a pantalla completa, filtros activos a la vista, estados vacíos con salida y columnas en
+tablet. En el CI, un job con gitleaks, los hooks y `npm audit`. Diez E2E, dos nuevos.
+
+**Qué decisión costó.** No instalar graphify ni caveman. Sus cifras de ahorro no aguantan una medición
+ajena, y el gasto de aquí estaba en mirar páginas enteras con el navegador: `agent-browser` acotado baja de
+158.000 caracteres a unos 2.000. Hubo un hook que pedía permiso para instalar dependencias y se quitó: estorbaba.
+
+**Qué queda a medias.** Next 14, Mongoose 8 y Zod 3 tienen avisos graves que solo se cierran con salto de
+versión mayor. No se mezclaron con esto; el de Next tiene su prompt escrito. El modo cocina no se ha probado
+en un móvil de verdad, y le faltan los temporizadores.
+
+---
+
 ## 2026-10-04 · Seis bloques en una sesión: `callbackUrl`, seguir, barreras, cobertura, contrato y fichas
 
 **Qué se hizo.** Los seis bloques de `prompt-2026-10.md`, en la rama `feat/barreras-contrato-callback`,
